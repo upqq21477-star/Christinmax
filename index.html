@@ -30,6 +30,9 @@ canvas{display:block;width:100%;height:100%}
 #noise i{position:absolute;left:0;top:0;bottom:0;background:#ff9f1c}
 #rvI{position:absolute;inset:0;pointer-events:none}
 #rvI b{position:absolute;left:10px;top:74px;font:900 13px 'Noto Sans TC',sans-serif;color:#ffd166;text-shadow:0 2px 0 #000a;letter-spacing:1px}
+#rvI em{position:absolute;left:50%;top:236px;transform:translateX(-50%);font:900 15px 'Noto Sans TC',sans-serif;font-style:normal;color:#fff;background:#e0263f;padding:7px 14px;border-radius:12px;white-space:nowrap;box-shadow:0 3px 0 #0008;animation:rvp .5s infinite alternate}
+#rvI em.w{background:#b8791a;font-size:13px;animation:none}
+@keyframes rvp{to{transform:translateX(-50%) scale(1.08)}}
 #rvI i{position:absolute;transform:translateX(-50%);font:900 12px 'Noto Sans TC',sans-serif;font-style:normal;color:#fff;padding:3px 8px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 0 #0006;pointer-events:none}
 #pbar{position:absolute;left:50%;top:92px;width:150px;height:6px;margin-left:-75px;border-radius:3px;background:#0008;overflow:hidden;opacity:0;transition:opacity .15s}
 #pbar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left}
@@ -363,7 +366,9 @@ function rivalsUpdate(dt){if(S.night<2||S.intro>0)return;S.bz=Math.max(0,(S.bz||
   if(far){S.score=Math.max(S.carry,S.score-45*dt);if(!(S.far>0)){toast('同行跑到看不見了，分數流失中');S.far=4}}S.far=Math.max(0,(S.far||0)-dt)}
 function drawRivals(dt,t){const e=$('rvI');let h='';
   for(const r of rivals){if(!r.g)continue;if(!(r.out>0)){r.g.position.set(r.x,r.v>.1?Math.abs(Math.sin(t*14+r.i))*.1:0,-r.p);r.g.rotation.z=(cellX(r.ln,r.sub)-r.x)*-.25;r.g.rotation.y=r.daze>0?t*11:0;{const hide=r.p<santa.p+.4&&Math.abs(r.x-santa.x)<1.3?.28:1;if(r.op!==hide){r.op=hide;r.g.traverse(o=>{if(o.material&&o.material!==pipMat){o.material.transparent=hide<1;o.material.opacity=hide;o.material.depthWrite=hide>=1}})}}if(r.hpS!==r.hp){r.hpS=r.hp;if(r.pips)r.g.remove(r.pips);r.pips=new THREE.Group();for(let k=0;k<r.hp;k++)r.pips.add(mesh(pipGeo,pipMat,(k-(r.hp-1)/2)*.24,3.05,0));r.g.add(r.pips)}}
-    const d=r.p-santa.p;if(!(r.out>0)&&S.mode==='play'&&(d<-5||d>20))h+=`<i style="left:${clamp(50+r.x/LW*26,8,92)}%;${d>0?'top:118px':'bottom:34px'};background:#${RCOL[r.i%2].toString(16)}">${d>0?'▲':'▼'} 同行 ${Math.abs(Math.round(d))}m</i>`}
+    const d=r.p-santa.p;if(!(r.out>0)&&S.mode==='play'&&r.del>0){const left=Math.max(0,4-r.del);h+=`<em>同行放禮物中 ${left.toFixed(1)} 秒　快衝到床頭！</em>`;if(Math.ceil(left)!==r.beep){r.beep=Math.ceil(left);sfx.tick();buzz(40)}}
+    else if(!(r.out>0)&&S.mode==='play'&&d>0&&r.p>LEN-20)h+=`<em class="w">▲ 同行快到床頭了（領先你 ${Math.round(d)}m）</em>`;
+    else if(!(r.out>0)&&S.mode==='play'&&(d<-5||d>20))h+=`<i style="left:${clamp(50+r.x/LW*26,8,92)}%;${d>0?'top:118px':'bottom:34px'};background:#${RCOL[r.i%2].toString(16)}">${d>0?'▲':'▼'} 同行 ${Math.abs(Math.round(d))}m</i>`}
   if(S.heat>0&&S.mode==='play')h+=`<b>通緝 ${'★'.repeat(S.heat)}${'☆'.repeat(5-S.heat)}</b>`;
   if(e._h!==h){e._h=h;e.innerHTML=h}}
 // 雪橇橫切：先出橫向警告帶，再像火車一樣掃過去。衝過去，或停在線前等它過。
