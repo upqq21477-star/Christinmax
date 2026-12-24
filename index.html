@@ -60,6 +60,43 @@ canvas{display:block;width:100%;height:100%}
 #lanes{position:absolute;left:0;right:0;bottom:0;height:11px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 6px 6px}
 #lanes b{border-radius:3px;background:#ffffff1f;font-size:0}
 #lanes b.on{background:var(--gold)}
+#cine{position:absolute;inset:0;z-index:40;display:none;overflow:hidden;pointer-events:none;transition:opacity .6s}
+#cine.open{display:block;pointer-events:auto;background:radial-gradient(1.5px 1.5px at 12% 18%,#fff,#0000),radial-gradient(1.5px 1.5px at 82% 12%,#fff,#0000),radial-gradient(1px 1px at 30% 42%,#fffc,#0000),radial-gradient(1.5px 1.5px at 70% 52%,#fff,#0000),radial-gradient(1px 1px at 20% 70%,#fffc,#0000),radial-gradient(1.5px 1.5px at 90% 78%,#fff,#0000),radial-gradient(1px 1px at 48% 8%,#fffc,#0000),radial-gradient(1px 1px at 58% 86%,#fffc,#0000),radial-gradient(120% 80% at 50% 115%,#2b4585 0,#101a40 48%,#060a1e 100%)}
+#cine.win{display:block}
+#cine.bye{opacity:0}
+#cine .cm{display:none;position:absolute;left:62vw;top:24vh;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:#fff3c4;box-shadow:0 0 60px 18px #fff3c455}
+#cine.open .cm{display:block}
+#cine .cl{display:none;position:absolute;left:0;right:0;top:0;height:60px}
+#cine.open .cl{display:block}
+#cine .cl i{position:absolute;width:11px;height:15px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:cBlink 1s infinite alternate}
+#cine .cl i:nth-child(odd){animation-delay:.5s}
+@keyframes cBlink{from{opacity:.35;filter:none}to{opacity:1;filter:drop-shadow(0 0 7px currentColor)}}
+#cine .cs{position:absolute;left:0;top:0;width:210px;filter:drop-shadow(0 0 8px #ffd16688);opacity:0}
+#cine .cs:before{content:"";position:absolute;right:92%;top:52%;width:150px;height:3px;border-radius:3px;background:linear-gradient(to left,#ffd166,#ffd16600)}
+#cine .cs:after{content:"✦  ✧   ✦";position:absolute;right:100%;top:22%;color:#ffd166;font-size:15px;white-space:pre;opacity:.85}
+#cine.open .cs{animation:cFly 3s .15s cubic-bezier(.35,.1,.5,1) both}
+#cine.win .cs{animation:cAway 2.6s 1.5s ease-in both}
+@keyframes cFly{0%{transform:translate(-70vw,60vh) rotate(-16deg) scale(.6);opacity:1}55%{transform:translate(calc(62vw - 105px),calc(24vh - 40px)) rotate(-10deg) scale(1);opacity:1}100%{transform:translate(125vw,4vh) rotate(-6deg) scale(.75);opacity:1}}
+@keyframes cAway{0%{transform:translate(calc(50vw - 105px),56vh) rotate(-22deg) scale(1.05);opacity:0}12%{opacity:1}100%{transform:translate(112vw,2vh) rotate(-8deg) scale(.3);opacity:1}}
+#cine .ct{position:absolute;left:0;right:0;top:42vh;text-align:center;padding:0 10px}
+#cine.win .ct{top:15vh}
+#cine .ct b{display:block;font:900 clamp(54px,19vw,120px)/1.05 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:.04em;text-shadow:0 4px 0 #0009,0 0 22px #0008}
+#cine .ct b i{display:inline-block;font-style:normal;opacity:0;animation:cPop .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes cPop{from{opacity:0;transform:translateY(24px) scale(.3) rotate(-20deg)}to{opacity:1;transform:none}}
+#cine .ct span{display:block;margin-top:14px;font:italic 900 clamp(22px,7vw,40px) Georgia,"Times New Roman",serif;color:#fff3c4;text-shadow:0 2px 0 #000a;opacity:0;animation:cPop .5s 2.5s forwards}
+#cine.win .ct span{animation-delay:1.6s}
+#cine .cg{display:none;position:absolute;left:-10%;right:-10%;bottom:-9vh;height:30vh;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(#e9f1ff,#9fb6e8)}
+#cine.open .cg{display:block}
+#cine .cg i{position:absolute;bottom:72%;font-style:normal;font-size:clamp(44px,15vw,90px);line-height:1;filter:drop-shadow(0 4px 0 #0004)}
+#cine .cg i:nth-child(1){left:12%;bottom:58%}#cine .cg i:nth-child(2){left:27%;font-size:clamp(30px,10vw,60px);bottom:80%}#cine .cg i:nth-child(3){left:47%;font-size:clamp(34px,11vw,66px);bottom:88%}#cine .cg i:nth-child(4){left:66%;bottom:70%}#cine .cg i:nth-child(5){left:60%;font-size:clamp(22px,7vw,40px);bottom:62%}
+#cine .cw{display:none;position:absolute;inset:-100% 0 0 0;background-image:radial-gradient(3px 3px at 8% 10%,#fff,#0000),radial-gradient(2px 2px at 23% 34%,#fffd,#0000),radial-gradient(3px 3px at 41% 18%,#fff,#0000),radial-gradient(2px 2px at 57% 44%,#fffd,#0000),radial-gradient(3px 3px at 72% 8%,#fff,#0000),radial-gradient(2px 2px at 88% 30%,#fffd,#0000),radial-gradient(2px 2px at 15% 62%,#fffd,#0000),radial-gradient(3px 3px at 34% 80%,#fff,#0000),radial-gradient(2px 2px at 64% 70%,#fffd,#0000),radial-gradient(3px 3px at 93% 88%,#fff,#0000);background-size:100% 50%;animation:cSnow 7s linear infinite}
+#cine.open .cw{display:block}
+@keyframes cSnow{to{transform:translateY(50%)}}
+#cine .ck{display:none;position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:13px;font-weight:900;color:#27407a;animation:cBlink 1s infinite alternate}
+#cine.open .ck{display:block}
+#bGift{display:none;max-width:320px;margin:18px auto 0;animation:cWob 1.1s infinite}
+@keyframes cWob{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-4deg) scale(1.04)}80%{transform:rotate(4deg) scale(1.04)}90%{transform:rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){#bGift,#cine .cl i,#cine .ck{animation:none}}
 #card{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:#060a1ecc;pointer-events:auto}
 #card.show{display:flex}
 #card>div{width:100%;max-width:340px;background:#141b44;border:2px solid var(--gold);border-radius:18px;padding:20px 18px 16px;text-align:center;box-shadow:0 8px 0 #0008}
@@ -110,7 +147,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div id="lanes"><b>左</b><b>中</b><b>右</b></div>
     <button id="mute" type="button">聲音</button>
   </div>
-  <div class="panel" id="pLoad"><div><p style="font-weight:900;font-size:22px">平安夜別吵醒她</p><div id="bar"><i id="bari"></i></div><p id="loadTxt">載入中</p><button class="go" id="bRetry" type="button" style="display:none" onclick="location.reload()">重新載入</button></div></div>
+  <div class="panel" id="pLoad"><div><p style="font-weight:900;font-size:22px">平安夜別吵醒她</p><div id="bar"><i id="bari"></i></div><p id="loadTxt">載入中</p><button class="go" id="bRetry" type="button" style="display:none" onclick="location.reload()">重新載入</button><button class="go" id="bGift" type="button">🎁 拆開禮物</button></div></div>
+  <div id="cine"><div class="cm"></div><div class="cl" id="cineL"></div><div class="cs"><svg viewBox="0 0 210 74" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-linecap="round"><path d="M62 32H168" stroke="#ffd166" stroke-width="1.6"/><path d="M8 62h62q11 0 11-9" stroke="#ffd166" stroke-width="3.2"/><g stroke="#8a5a2b" stroke-width="3.4"><path d="M100 44l-8 15M107 45l4 15M120 45l-4 15M127 44l9 13"/><path d="M142 44l-8 15M149 45l4 15M162 45l-4 15M169 44l9 13"/></g><g stroke="#8a5a2b" stroke-width="2"><path d="M134 20l-4-10M134 20l4-11M131 14l-5-2M137 13l5-3"/><path d="M176 20l-4-10M176 20l4-11M173 14l-5-2M179 13l5-3"/></g></g><ellipse cx="113" cy="38" rx="17" ry="8.5" fill="#c98a4b"/><circle cx="134" cy="26" r="6.5" fill="#c98a4b"/><ellipse cx="155" cy="38" rx="17" ry="8.5" fill="#c98a4b"/><circle cx="176" cy="26" r="6.5" fill="#c98a4b"/><circle cx="182.500" cy="27" r="2.6" fill="#ff3b4e"/><circle cx="26" cy="28" r="11" fill="#8a5a2b"/><path d="M12 32q0 22 22 22h32q9 0 9-10V32H64v8H34q-9 0-9-8z" fill="#e0263f"/><circle cx="44" cy="30" r="11" fill="#e0263f"/><circle cx="48" cy="16" r="6.5" fill="#ffd9b3"/><circle cx="50" cy="21" r="4.6" fill="#fff"/><path d="M41 14q7-14 15-3z" fill="#e0263f"/><circle cx="41" cy="7" r="2.6" fill="#fff"/><rect x="41" y="12.500" width="15" height="3" rx="1.5" fill="#fff"/></svg></div><div class="ct"><b id="cineT"></b><span id="cineS"></span></div><div class="cg"><i>🎄</i><i>🎄</i><i>⛄</i><i>🎄</i><i>🎁</i></div><div class="cw"></div><div class="ck">點一下跳過</div></div>
   <div id="card"><div><div class="ic" id="cIc"></div><h3 id="cT"></h3><p id="cB"></p><button class="go" id="cOk" type="button">知道了，繼續</button><button class="sk" id="cSkip" type="button">以後都不要再跳說明</button></div></div>
   <div class="panel" id="pMenu"><div>
     <h1><span>平安夜特別篇</span>別吵醒她</h1>
@@ -687,7 +725,7 @@ function win(){S.mode='win';snoreOn=false;buzz([30,40,30,40,90]);for(let i=0;i<4
   const g=santa.gift;santa.g.remove(g);g.scale.setScalar(1.9);fx.add(g);flight(g,new V3(santa.x,3.1,sz()),()=>new V3(2.7,3.75,bedhead.position.z+2.5),.75,2.6,()=>{g.rotation.set(0,.45,.1);sfx.bell();word('叮！',g.position,30)});
   S.score=Math.round(S.score+santa.hp*10+Math.max(0,200-S.time)*5);const score=S.score;S.ns=score-S.carry;S.tier=GIFTS.filter(q=>S.ns>=q[0]*GT()).length-1;g.scale.setScalar(1.2+S.tier*.3);
   let nb=false;if(!S.best||score>S.best.score){S.best={score,time:+S.time.toFixed(1),hp:Math.round(santa.hp)};nb=true;try{localStorage.setItem('xmas-sneak-best',JSON.stringify(S.best))}catch(e){}}
-  setTimeout(()=>endPanel(true,nb?'new':''),2600)}
+  cineWin(()=>endPanel(true,nb?'new':''))}
 function endPanel(ok,why){const first=ok&&TIER()===1&&unlocked<2;if(ok&&unlocked<Math.min(3,TIER()+1)){unlocked=Math.min(3,TIER()+1);try{localStorage.setItem('xmas-sneak-tier',unlocked)}catch(e){}}$('alarm').style.opacity=0;$('eRank').textContent=ok?['D','C','B','A','S','SS'][S.tier]:'';{const m=[];if(ok){if(!S.hits)m.push('無傷');if(!S.startles)m.push('沒吵醒她');if(S.time<120)m.push('兩分鐘內');if(santa.bells>=3)m.push('叮噹滿身')}$('eMed').textContent=m.length?'徽章：'+m.join('、'):''}$('pEnd').classList.add('show');
   $('eTitle').textContent=first?'恭喜出新手村！':ok?'大橘大利，今晚吃橘':why==='gift'?'禮物碎光了':why==='rival'?'被同行搶先了':'她看見你了';
   $('eStat').textContent=`驚險閃過 ${S.cnt['驚險閃過']||0} 次 · 躲過睜眼 ${S.cnt['沒被發現']||0} 次 · 極限煞車 ${S.cnt['極限煞車']||0} 次 · 最高倍率 ×${S.maxMult.toFixed(1)} · 被打中 ${S.hits} 次`+(S.night>1?` · 同行出局 ${S.deaths} 個（你幹掉 ${S.kills}）· 勸架 ${S.cnt['勸架']||0} 次 · 救人 ${S.cnt['救了同行']||0} 次`:'');
@@ -696,7 +734,7 @@ function endPanel(ok,why){const first=ok&&TIER()===1&&unlocked<2;if(ok&&unlocked
   $('eMsg').textContent=ok?(first?'剛才只是新手村。要不要接受正式挑戰，體驗聖誕老人真正的辛苦？':`${TN()}送達！`)+`夢魔變成一顆橘子，歸你了。你送出的禮物：${GIFTS[S.tier][1]}（第 ${S.tier+1} 級，共 6 級）。`+(S.tier<5?`再 ${Math.ceil(GIFTS[S.tier+1][0]*GT())-S.ns} 分就能送「${GIFTS[S.tier+1][1]}」。`:'這是最好的禮物。')+(why==='new'?'新紀錄！':''):why==='gift'?'夢魔：「略略略～」被五官打中太多次，禮物只剩包裝紙。':why==='rival'?'同行先把禮物送到床頭了。超他的車、把他擠開，或讓器官和她的目光替你解決他。':why==='move'?'她睜眼的時候你還在動。徵兆出現後記得放開手指。':'她盯著的就是你站的那條道。紅燈一閃就要換道。';
   $('eTime').textContent=S.time.toFixed(1);$('eHp').textContent=Math.round(santa.hp)+'%';$('eScore').textContent=ok?S.score:'—';
   $('eBest').textContent=S.best?`最佳：${S.best.score} 分（${S.best.time} 秒，禮物 ${S.best.hp}%）`:'還沒有送達紀錄'}
-function reset(){S.card=null;S.cardT=-99;$('card').classList.remove('show');snows.length=0;S.snowT=7;S.snowHit=0;S.sledHit=0;ents.length=0;haz.length=0;slimes=[];while(fx.children.length)fx.remove(fx.children[0]);
+function reset(){S.finGo=null;cineOff();S.card=null;S.cardT=-99;$('card').classList.remove('show');snows.length=0;S.snowT=7;S.snowHit=0;S.sledHit=0;ents.length=0;haz.length=0;slimes=[];while(fx.children.length)fx.remove(fx.children[0]);
   if(!santa.gift.parent||santa.gift.parent!==santa.g){santa.gift.scale.setScalar(1);santa.gift.position.set(0,2.42,.02);santa.g.add(santa.gift)}
   Object.assign(santa,{x:0,p:0,stun:0,inv:0,kb:0,slow:1,slip:false,glide:0,pullX:0,pullZ:0,v:0,hp:100,ramp:0,still:0,dropped:0});S.noise=0;S.startle=false;S.score=0;S.maxP=0;noseRef=mouthRef=null;santa.bells=0;santa.boost=0;S.mult=1;S.nextPick=26;S.rollT=10;S.tilt=0;S.tiltTo=0;S.idle=0;picks.length=0;sayCd=0;demon.teeth=0;demon.hasTongue=false;demon.puff=0;S.lastRoll=0;S.lastBig=0;S.freeze=0;S.grace=0;S.cnt={};S.maxMult=1;S.fin=0;S.hits=0;S.startles=0;S.intro=0;demon.rideOn=false;demon.ht=[0,0];demon.spin=0;demon.kick=0;grabP=null;wob=0;jolt=0;
   for(const k in out)out[k]=0;for(const k in used)delete used[k];lvShown=1;S.rt=0;pull=0;S.teethLeft=12;S.toothless=false;S.last=0;Object.assign(face,{tgt:0,gaze:0,eyeOut:[false,false],eyesOut:false,noseOut:false,mouthOut:false,agape:false});
@@ -820,7 +858,7 @@ function draw(dt){
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').textContent=''}
   if(tipT>0){tipT-=dt;if(tipT<=0)$('tip').textContent=''}
   music(dt);
-  if(snG&&ac){const on=snoreOn&&(S.mode==='play'||S.mode==='menu'),real=!!SND.snore_a,cyc=Math.floor(snPh/(2*Math.PI));
+  if(snG&&ac){const on=snoreOn&&!S.cine&&(S.mode==='play'||S.mode==='menu'),real=!!SND.snore_a,cyc=Math.floor(snPh/(2*Math.PI));
     if(on&&real&&cyc!==snCyc){snCyc=cyc;const fast=S.phase==='recall';snCur=smp(fast?'snore_c':(cyc%2?'snore_b':'snore_a'),(fast?.6:.5)*(1+snoreBoost*.4),{rate:(fast?1.15:1)*rnd(.95,1.05)});snTail=fast?null:smp('whis',.1,{dl:1.75,rate:1.5,rate2:.8,dur:.7})}
     if(!on&&snCur){for(const q of[snCur,snTail])if(q)try{q.gain.cancelScheduledValues(ac.currentTime);q.gain.setValueAtTime(0,ac.currentTime+.05)}catch(e){}snCur=snTail=null;snCyc=-1}
     const lv=on&&!real?Math.pow(.5-.5*Math.cos(snPh),2)*(2+snoreBoost*1.2):0;snG.gain.setTargetAtTime(lv,ac.currentTime,.05)}
@@ -837,7 +875,7 @@ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)retur
   cam.aspect=w/h;cam.fov=clamp(2*Math.atan(.345/cam.aspect)*180/Math.PI,66,78);cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 const laneAt=e=>{if(santa.shove>0)return input.lane;const r=stage.getBoundingClientRect(),u=(e.clientX-r.left)/r.width;if(subOn()){const q=clamp(Math.floor(u*9),0,8);input.sub=q%3-1;return(q/3)|0}input.sub=0;return clamp(Math.floor(u*3),0,2)};
-stage.addEventListener('pointerdown',e=>{if(S.mode!=='play'||S.card||e.target.closest('button'))return;input.hold=true;input.lane=laneAt(e);try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+stage.addEventListener('pointerdown',e=>{if(S.mode==='win'&&S.finGo&&performance.now()-S.finT>900&&!e.target.closest('button'))S.finGo();if(S.mode!=='play'||S.card||e.target.closest('button'))return;input.hold=true;input.lane=laneAt(e);try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 stage.addEventListener('pointermove',e=>{if(input.hold&&S.mode==='play')input.lane=laneAt(e)});
 for(const ev of['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(ev,()=>{input.hold=false});
 addEventListener('blur',()=>{input.hold=false});
@@ -854,6 +892,24 @@ function tierUI(id,go){const e=$(id||'tiers');if(unlocked<2||(go&&S.mode!=='lose
   b.style.cssText='flex:1;min-height:44px;border-radius:12px;font:900 15px "Noto Sans TC",sans-serif;border:1.5px solid '+(i+1===pickTier?'var(--gold)':'#fff1d655')+';background:'+(i+1===pickTier?'#ffd16633':'none')+';color:'+(i>=unlocked?'#fff1d655':'var(--cream)');
   b.addEventListener('click',()=>{pickTier=i+1;tierUI()});e.appendChild(b)})}
 tierUI();
+/* ---------- 聖誕動畫：進場（拆禮物）與過關 ---------- */
+{const L=$('cineL'),cols=['#ff4d6d','#ffd166','#59d98e','#6fb7ff'];for(let i=0;i<13;i++){const b=document.createElement('i'),k=i/12;b.style.left=`calc(${(k*100).toFixed(1)}% - 5px)`;b.style.top=(6+Math.sin(k*Math.PI)*26)+'px';b.style.background=b.style.color=cols[i%4];L.appendChild(b)}}
+function cineText(a,sub,d0){const cols=['#ff4d6d','#59d98e','#ffd166','#fff3c4'];let n=0;$('cineT').innerHTML=a.map(w=>'<div>'+[...w].map(ch=>`<i style="color:${cols[n%4]};animation-delay:${(d0+.22*n++).toFixed(2)}s">${ch}</i>`).join('')+'</div>').join('');$('cineS').textContent=sub}
+function carol(){if(!ac)return;const t0=ac.currentTime+.25;let t=0;for(const[m,d]of[[67,2],[72,2],[72,1],[74,1],[72,1],[71,1],[69,2],[69,2],[69,2],[74,2],[74,1],[76,1],[74,1],[72,1],[71,2],[67,2],[67,2],[72,4]]){note(m,t0+t*.15,.5,.17);t+=d}}
+let cineTm=[];const cineOff=()=>{cineTm.forEach(clearTimeout);cineTm=[];const c=$('cine');c.className='';S.cine=0};
+function cineOpen(){const c=$('cine');S.cine=1;const t0=performance.now();cineText(['聖誕快樂'],'Merry Christmas',1.3);c.className='open';
+  carol();[0,.28,.56,.84,1.5].forEach(d=>cineTm.push(setTimeout(()=>sfx.bell(),d*1000+150)));cineTm.push(setTimeout(()=>sfx.hoho(),1700));
+  const done=()=>{if(!S.cine)return;S.cine=0;cineTm.forEach(clearTimeout);cineTm=[];$('pMenu').classList.add('show');c.classList.add('bye');cineTm.push(setTimeout(cineOff,650))};
+  cineTm.push(setTimeout(done,4700));c.onpointerdown=()=>{if(performance.now()-t0>450)done()}}
+let fwTex=null;
+function firework(x,y,z,col){if(!fwTex){const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d'),g=q.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.35,'#fffc');g.addColorStop(1,'#fff0');q.fillStyle=g;q.fillRect(0,0,32,32);fwTex=new THREE.CanvasTexture(c)}const N=34,pos=new Float32Array(N*3),vel=new Float32Array(N*3);for(let i=0;i<N;i++){const a=Math.random()*6.283,b=Math.acos(rnd(-1,1)),sp=rnd(2.6,4.4);vel[i*3]=Math.sin(b)*Math.cos(a)*sp;vel[i*3+1]=Math.cos(b)*sp;vel[i*3+2]=Math.sin(b)*Math.sin(a)*sp*.3;pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));const m=new THREE.PointsMaterial({color:col,size:1.05,map:fwTex,transparent:true,depthWrite:false,depthTest:false,fog:false}),p=new THREE.Points(geo,m);p.frustumCulled=false;p.renderOrder=9;fx.add(p);let life=1.5;
+  noise(.08,.14,240,1);noise(.45,.04,5200,.8,'highpass',.07);
+  ents.push(dt=>{life-=dt;const dr=Math.pow(.3,dt);for(let i=0;i<N*3;i+=3){vel[i]*=dr;vel[i+1]=vel[i+1]*dr-1.6*dt;vel[i+2]*=dr;pos[i]+=vel[i]*dt;pos[i+1]+=vel[i+1]*dt;pos[i+2]+=vel[i+2]*dt}geo.attributes.position.needsUpdate=true;m.opacity=clamp(life/.7,0,1);if(life>0)return true;fx.remove(p);m.dispose();return false})}
+function cineWin(go){const c=$('cine');cineOff();cineText(['聖誕快樂'],'Merry Christmas',.5);c.className='win';S.finT=performance.now();
+  const cols=[0xff4d6d,0xffd166,0x59d98e,0x6fb7ff,0xffffff,0xff9a1f];for(let i=0;i<16;i++)after(.35+i*.5+rnd(0,.2),()=>firework((i%2?1:-1)*rnd(2.6,6.2),rnd(6.2,10.2),sz()-9,cols[i%6]));
+  S.finGo=()=>{if(!S.finGo)return;S.finGo=null;cineTm.forEach(clearTimeout);cineTm=[];c.classList.add('bye');cineTm.push(setTimeout(cineOff,650));go()};cineTm.push(setTimeout(()=>S.finGo&&S.finGo(),4600))}
+$('bGift').addEventListener('click',()=>{audioInit();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});$('pLoad').style.display='none';cineOpen()});
 const begin=(next,start)=>{audioInit();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});{const keep=next===true&&S.mode==='win'?S.score:0;S.night=keep?S.night+1:(start||1);reset();S.score=keep;S.carry=keep;sky();if(S.night>1)toast(TN()+'：'+(TIER()===2?'場面開始亂了':'歡迎體驗聖誕老人的辛苦')+'，得分 ×'+NB().toFixed(2))}sfx.bell();sfx.hoho();S.intro=seen.intro?0:4.6;if(S.intro){seen.intro=1;S.dur=.4;tip('intro','夢魔在偷她的牙！等等會吐出來打你')}};
 $('bShare').addEventListener('click',async()=>{const ok=S.mode==='win',b=$('bShare'),url=location.href.split('#')[0],txt=ok?`我在《平安夜別吵醒她》${TN()}難度把禮物送到了，${$('eRank').textContent} 級 ${S.score} 分，還撿到一顆橘子。換你試試：`:`我在《平安夜別吵醒她》被夢魔笑了，還差 ${Math.max(0,Math.ceil(LEN-santa.p))} 公尺。換你試試：`;
   try{if(navigator.share){await navigator.share({text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -871,7 +927,7 @@ const TOTAL=2813752;
   const rd=res.body.getReader(),chunks=[];let got=0;
   for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;$('bari').style.width=Math.min(100,got/TOTAL*100)+'%';$('loadTxt').textContent=`載入模型 ${(got/1048576).toFixed(1)} / ${(TOTAL/1048576).toFixed(1)} MB`}
   const buf=new Uint8Array(got);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length}
-  new THREE.GLTFLoader().parse(buf.buffer,'',g=>{setupFace(g.scene);snoreOn=true;S.mode='menu';$('pLoad').style.display='none';$('pMenu').classList.add('show');
+  new THREE.GLTFLoader().parse(buf.buffer,'',g=>{setupFace(g.scene);snoreOn=true;S.mode='menu';$('bar').style.display='none';$('loadTxt').textContent='有一份禮物要給你';$('bGift').style.display='block';
     $('bestTxt').textContent=S.best?`最佳：${S.best.score} 分（${S.best.time} 秒，禮物 ${S.best.hp}%）`:'';},e=>{$('loadTxt').textContent='模型讀取失敗：'+(e&&e.message||e)})
 }catch(e){$('loadTxt').textContent='模型載入失敗，可能是網路不穩。';$('bRetry').style.display='block'}})();
 window.__g={SND,RAW,get help(){return help},closeCard,snows,dropSnow,rivals,sleds,sleighRun,spawnRival,SUBW,WANT,hurt,get unlocked(){return unlocked},renderer,scene,get ac(){return ac},get mg(){return mg},mus,S,santa,input,haz,warn,out,face,LX,LW,LEN,reset,update,draw,laneOf,sz};
