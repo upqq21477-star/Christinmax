@@ -209,14 +209,15 @@ let head=null;
 const face={open:0,tgt:0,gaze:0,eyesOut:false,noseOut:false,mouthOut:false,agape:false,n:{}};
 const P={eyeL:new V3(-.26,.28,.72),eyeR:new V3(.26,.28,.72),nose:new V3(0,-.05,.74),mouth:new V3(0,-.325,.72)};
 const EYE=[['whiteMat_1','irisMat_1','darkMat_1','part_3','browMat_1'],['whiteMat_2','irisMat_2','darkMat_2','part_5','browMat_3']];
-const NOSE=['skinPlain_4','skinPlain_5','skinPlain_6','darkMat_3','skinPlain_7','darkMat_4'],LIPS=['lipMat_1','lipMat_2','part_7'];
+const NOSE=['skinPlain_4','skinPlain_5','skinPlain_6','darkMat_3','skinPlain_7','darkMat_4'],LIPS=['lipMat_1','lipMat_2','part_7'],EYEX=[['part_4','browMat_2'],['part_6','browMat_4']];
 function setupFace(root){
   head=root;head.scale.setScalar(HS);head.position.set(0,HY,0);head.rotation.x=-.08;bedhead.add(head);
   const hm=head.getObjectByName('head_model')||head;
-  [...EYE[0],...EYE[1],...NOSE,...LIPS].forEach(k=>face.n[k]=head.getObjectByName(k));
+  [...EYE[0],...EYE[1],...EYEX[0],...EYEX[1],...NOSE,...LIPS].forEach(k=>face.n[k]=head.getObjectByName(k));
   const lidM=M(0xe9b596,{roughness:.6}),dark=new THREE.MeshBasicMaterial({color:C(0x2a0f14)});
   face.lids=[-1,1].map(s=>{const l=mesh(new THREE.SphereGeometry(1,20,12),lidM,s*.26,.28,.668);hm.add(l);return l});
-  face.sock=[-1,1].map(s=>{const k=mesh(new THREE.CircleGeometry(1,20),dark,s*.26,.28,.69);k.scale.set(.14,.055,1);hm.add(k);return k});
+  face.sock=[-1,1].map(s=>{const k=mesh(new THREE.SphereGeometry(1,24,16),(hm.isMesh&&hm.material)||lidM,s*.26,.31,.6);k.scale.set(.2,.17,.082);hm.add(k);return k});
+  face.was=[0,0,0,0];
   face.hole=mesh(new THREE.CircleGeometry(1,20),dark,0,-.325,.672);face.hole.scale.set(.12,.05,1);hm.add(face.hole);
   face.hm=hm;face.teeth=[];for(let i=0;i<12;i++){const tm=mesh(new THREE.BoxGeometry(.03,.034,.02),new THREE.MeshBasicMaterial({color:0xffffff}),-.085+(i%6)*.034,-.325,.676);hm.add(tm);face.teeth.push(tm)}
 }
@@ -225,16 +226,18 @@ function applyFace(dt){
   face.open+=(face.tgt-face.open)*Math.min(1,dt*9);const o=face.open;
   for(let i=0;i<2;i++){const out=face.eyeOut[i],e=EYE[i];
     for(let k=0;k<4;k++){const n=face.n[e[k]];if(n){n.visible=!out;if(k>0)n.position.x=face.gaze*.05}}
-    const lash=face.n[e[4]];if(lash)lash.position.y=out?0:-(1-o)*.115;
+    const lash=face.n[e[4]];if(lash){lash.visible=!out;lash.position.y=-(1-o)*.115}EYEX[i].forEach(k=>face.n[k]&&(face.n[k].visible=!out));
     const l=face.lids[i];l.visible=!out&&o<.97;const hy=(1-o)*.068+.004;l.scale.set(.168,hy,.052);l.position.y=.348-hy;
-    face.sock[i].visible=out}
+    face.sock[i].visible=false}
   NOSE.forEach(k=>face.n[k]&&(face.n[k].visible=!face.noseOut));
+  [face.eyeOut[0],face.eyeOut[1],face.noseOut,face.mouthOut].forEach((v,i)=>{if(v&&!face.was[i])popRing(faceW([P.eyeL,P.eyeR,P.nose,P.mouth][i]));face.was[i]=v});
   const lv=!face.mouthOut;LIPS.forEach(k=>face.n[k]&&(face.n[k].visible=lv));
   const want=lv&&(snoreOn||out.teeth>0||out.tongue>0||S.phase==='recall')&&S.mode!=='lose';face.ag+=((want?1:0)-face.ag)*Math.min(1,dt*8);
   const ag=face.ag*(.75+.25*Math.sin(snPh)),on=lv&&face.ag>.3;face.hole.visible=on;face.hole.position.z=.668;face.hole.scale.set(.125,.02+.05*ag,1);
   if(face.n.lipMat_1)face.n.lipMat_1.position.y=.045*ag;if(face.n.lipMat_2)face.n.lipMat_2.position.y=-.06*ag;if(face.n.part_7&&on)face.n.part_7.visible=false;
   face.teeth.forEach((tm,i)=>{tm.visible=on&&i<S.teethLeft;tm.position.y=i<6?-.346+.045*ag:-.289-.06*ag})
 }
+function popRing(p){const r=mesh(new THREE.RingGeometry(.7,1,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthTest:false}),p.x,p.y,p.z+.3);fx.add(r);let t=0;ents.push(dt=>{t+=dt/.45;r.scale.setScalar(.2+t*1.5);r.material.opacity=1-t;if(t>=1){fx.remove(r);return false}return true})}
 const faceW=v=>{bedhead.updateMatrixWorld(true);return face.hm.localToWorld(v.clone())};
 function organClone(names,center,sc){const g=new THREE.Group(),inner=new THREE.Group();
   names.forEach(k=>{const n=face.n[k];if(n){const c=n.clone();c.visible=true;c.position.set(0,0,0);inner.add(c)}});
