@@ -228,11 +228,14 @@ const santa={g:new THREE.Group(),x:0,p:0,stun:0,inv:0,kb:0,slow:1,slip:false,gli
  g.add(mesh(new THREE.TorusGeometry(.27,.08,6,14),wh,0,1.66,0)).rotation.x=Math.PI/2;
  const hat=mesh(new THREE.ConeGeometry(.27,.62,10),red,0,1.98,.06);hat.rotation.x=.35;g.add(hat);
  g.add(mesh(new THREE.SphereGeometry(.11,8,8),wh,0,2.24,.2));
- g.add(mesh(new THREE.SphereGeometry(.42,12,10),M(0x8a5a2b),.12,1.02,.42));
+ {const sm=M(0x8a5a2b),sack=mesh(new THREE.SphereGeometry(.3,12,10),sm,.34,.92,.36);sack.scale.set(1,1.15,1);g.add(sack);g.add(mesh(new THREE.ConeGeometry(.1,.2,8),sm,.34,1.3,.36));
+  const strap=mesh(new THREE.BoxGeometry(.07,.9,.05),M(0x5a3a1c),.12,1.0,.37);strap.rotation.z=.55;g.add(strap);
+  santa.arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.4,1.2,0);a.add(mesh(new THREE.CylinderGeometry(.09,.11,.8,8),red,0,.4,0));a.add(mesh(new THREE.CylinderGeometry(.13,.13,.1,8),wh,0,.82,0));a.add(mesh(new THREE.SphereGeometry(.12,8,6),bk,0,.93,0));a.rotation.z=s*.28;g.add(a);return a});
+  g.add(mesh(new THREE.BoxGeometry(.18,.16,.04),M(0xffd166),0,.72,-.5))}
  santa.legs=[-1,1].map(s=>{const l=mesh(new THREE.BoxGeometry(.2,.42,.26),bk,s*.2,.2,0);g.add(l);return l});
  santa.gift=new THREE.Group();santa.gift.add(mesh(new THREE.BoxGeometry(.5,.42,.5),M(0x59d98e)));
  santa.gift.add(mesh(new THREE.BoxGeometry(.52,.44,.12),M(0xffd166)));santa.gift.add(mesh(new THREE.BoxGeometry(.12,.44,.52),M(0xffd166)));
- santa.gift.position.set(0,2.2,.05);g.add(santa.gift);
+ santa.gift.position.set(0,2.42,.02);g.add(santa.gift);
  g.scale.setScalar(1.2);scene.add(g)}
 
 const fx=new THREE.Group();scene.add(fx);
@@ -484,7 +487,7 @@ function endPanel(ok,why){$('alarm').style.opacity=0;$('eRank').textContent=ok?[
   $('eTime').textContent=S.time.toFixed(1);$('eHp').textContent=Math.round(santa.hp)+'%';$('eScore').textContent=ok?S.score:'—';
   $('eBest').textContent=S.best?`最佳：${S.best.score} 分（${S.best.time} 秒，禮物 ${S.best.hp}%）`:'還沒有送達紀錄'}
 function reset(){ents.length=0;haz.length=0;slimes=[];while(fx.children.length)fx.remove(fx.children[0]);
-  if(!santa.gift.parent||santa.gift.parent!==santa.g){santa.gift.scale.setScalar(1);santa.gift.position.set(0,2.2,.05);santa.g.add(santa.gift)}
+  if(!santa.gift.parent||santa.gift.parent!==santa.g){santa.gift.scale.setScalar(1);santa.gift.position.set(0,2.42,.02);santa.g.add(santa.gift)}
   Object.assign(santa,{x:0,p:0,stun:0,inv:0,kb:0,slow:1,slip:false,glide:0,pullX:0,pullZ:0,v:0,hp:100,ramp:0,still:0,dropped:0});S.noise=0;S.startle=false;S.score=0;S.maxP=0;noseRef=mouthRef=null;santa.bells=0;santa.boost=0;S.mult=1;S.nextPick=26;S.rollT=10;S.tilt=0;S.tiltTo=0;S.idle=0;picks.length=0;sayCd=0;demon.teeth=0;demon.hasTongue=false;demon.puff=0;S.lastRoll=0;S.lastBig=0;S.freeze=0;S.grace=0;S.cnt={};S.maxMult=1;S.fin=0;S.hits=0;S.startles=0;S.intro=0;demon.rideOn=false;demon.ht=[0,0];demon.spin=0;demon.kick=0;grabP=null;wob=0;jolt=0;
   for(const k in out)out[k]=0;for(const k in used)delete used[k];lvShown=1;S.rt=0;pull=0;S.teethLeft=12;S.toothless=false;S.last=0;Object.assign(face,{tgt:0,gaze:0,eyeOut:[false,false],eyesOut:false,noseOut:false,mouthOut:false,agape:false});
   mus.i=0;mus.t=0;mus.v=0;
@@ -552,7 +555,7 @@ function draw(dt){
   const hide=S.mode==='play'&&S.phase==='awake'&&!run;g.scale.set(1.2,1.2*(hide?.62:1),1.2);
   g.rotation.z=santa.stun>0?Math.sin(t*30)*.35:(santa.slip?Math.sin(t*9)*.2:clamp((LX[input.lane]-santa.x)*-.28,-.4,.4));g.rotation.x=santa.stun>0?.5:0;
   g.visible=!(santa.inv>0&&Math.floor(t*14)%2);
-  if(santa.gift.parent===santa.g){santa.gift.scale.setScalar(.5+.6*santa.hp/100);santa.gift.rotation.z=run?Math.sin(t*16)*.1:0;santa.gift.position.y=2.12+(run?Math.abs(Math.sin(t*16))*.06:0)}
+  if(santa.gift.parent===santa.g){santa.gift.scale.setScalar(.5+.6*santa.hp/100);if(santa.arms)santa.arms.forEach((a,i)=>{a.rotation.z=(i?1:-1)*.28+(run?Math.sin(t*16)*.05:0);a.rotation.x=run?Math.sin(t*16+i*3.14)*.08:0});santa.gift.rotation.z=run?Math.sin(t*16)*.1:0;santa.gift.position.y=2.36+(run?Math.abs(Math.sin(t*16))*.06:0)}
   lantern.position.set(santa.x,2.4,sz()+.6);
   // 床頭與宿主
   const hz=sz()-headDist();bedhead.position.z=hz;
