@@ -357,7 +357,8 @@ function spray(ln,from,ty,sc){const t=toothModel(sc||1.5),tv=8.5+DL()*1.4;fx.add
   ents.push(dt=>{t.position.z+=tv*dt;t.position.x+=(LX[ln]-t.position.x)*Math.min(1,dt*6);t.position.y+=(.7-t.position.y)*Math.min(1,dt*6);t.rotation.z+=dt*14;h.x=t.position.x;warn[ln]=Math.max(warn[ln],.12);
     const gone=()=>{haz.splice(haz.indexOf(h),1);fx.remove(t)};if(near(t,.7,.6)&&hit(ty||'teeth','被牙齒打中')){gone();return false}if(t.position.z>sz()+6){gone();return false}return true})}
 function bits(x,y,z){for(let i=0;i<7;i++){const q=mesh(new THREE.BoxGeometry(.2,.2,.2),new THREE.MeshBasicMaterial({color:C(i%3?0xc22a44:0xffd166)}),x,y,z);q.userData.k=0;fx.add(q);const a=i*.9,vx=Math.cos(a)*3.5,vz=Math.sin(a)*2+2,vy=5+Math.random()*2;let u=0;ents.push(dt=>{u+=dt;q.position.x+=vx*dt;q.position.z+=vz*dt;q.position.y+=(vy-16*u)*dt;q.rotation.x+=dt*10;if(u>.7||q.position.y<0){fx.remove(q);return false}return true})}}
-let gainT=0;function gain(n,txt){S.cnt[txt]=(S.cnt[txt]||0)+1;n=Math.round(n*S.mult);S.score+=n;const e=$('gain');e.textContent=txt+' +'+n;gainT=.9}
+let gainT=0;const NB=()=>1+.15*(S.night-1);
+function gain(n,txt){S.cnt[txt]=(S.cnt[txt]||0)+1;n=Math.round(n*S.mult*NB());S.score+=n;const e=$('gain');e.textContent=txt+' +'+n;gainT=.9}
 const TALK={hit:['好痛喔～','這也被打到？','哈哈哈哈','禮物要碎囉','回家吧老頭','笑死'],miss:['運氣啦','再來啊','哼','下次就中'],lv:['熱身結束','開始認真了','越來越近囉？'],
   startle:['吵死了你','她醒了喔～'],safe:['切，沒抓到','算你會躲'],idle:['跑快點啊','你好慢','胖子加油','要不要休息？','禮物給我啦','聖誕快樂啦'],pluck:['借一下～','拔蘿蔔～','這個歸我','嘿咻'],roll:['抓好囉～','雲霄飛車！'],sweet:['聽我唱歌～','睡吧睡吧～','翻個身吧～']};
 let sayT=0,sayCd=0;function say(a,force,raw){if(sayCd>0&&!force)return;let x=a[(Math.random()*a.length)|0];const n=demon.teeth,st=demon.hasTongue?3:n>=6?2:n>=2?1:0,keep=/[～！？—，]/;
@@ -535,9 +536,9 @@ function update(dt){
     v+=santa.pullZ;santa.p+=v*dt}
   santa.v=v;
   if(!input.hold&&v<.05&&santa.stun<=0){santa.still=(santa.still||0)+dt;if(santa.still>.25&&!santa.dropped&&santa.bells>0){santa.dropped=1;santa.bells--;toast('停下來，鈴鐺掉了一顆');sfx.drop()}}else{santa.still=0;santa.dropped=0}
-  if(santa.p>S.maxP){S.score+=(santa.p-S.maxP)*10*S.mult;S.maxP=santa.p}
+  if(santa.p>S.maxP){S.score+=(santa.p-S.maxP)*10*S.mult*NB();S.maxP=santa.p}
   if(v>.1&&santa.stun<=0&&(S.phase==='dream'||S.phase==='recall')){S.mult=Math.min(5,S.mult+dt*.08*(1+.4*santa.bells));if(S.mult>=1.5)tip('mult','沒被打中，倍率就一直漲')}
-  if(santa.ramp>=1&&v>0&&santa.stun<=0){S.score+=30*dt*S.mult;const e=$('gain');e.textContent='極速 +'+Math.round(30*S.mult)+'/秒';gainT=.3}
+  if(santa.ramp>=1&&v>0&&santa.stun<=0){S.score+=30*dt*S.mult*NB();const e=$('gain');e.textContent='極速 +'+Math.round(30*S.mult)+'/秒';gainT=.3}
   {const live=S.phase==='dream'||S.phase==='recall',loud=live&&santa.boost<=0?Math.max(0,v-3.2)*(16+40*santa.p/LEN)*(1+.15*santa.bells):0;S.noise=clamp(S.noise+(loud>0?loud:-14)*dt,0,100);if(S.noise>45)tip('noise','太吵了！放開一下讓吵醒值下降');
    if(S.noise>=100&&live){S.noise=0;S.mult=1;S.startles++;santa.hp=Math.max(1,santa.hp-8);say(TALK.startle,1);S.queue.length=0;if(S.phase==='dream')startRecall();S.startle=true;S.rt=9;label('太吵了！她被你吵醒','red');toast('驚醒！');sfx.wake()}}
   if(S.phase==='awake'&&S.pt>.35){const bad=S.watch.includes(laneOf(santa.x))?'lane':(input.hold||v>.05)?'move':'';if(bad){if(S.round===1&&!S.grace){S.grace=1;santa.hp=Math.max(0,santa.hp-30);S.mult=1;shake=.6;sfx.hit();bits(santa.x,1.6,sz());toast(bad==='lane'?'差點被看到！別站紅燈道':'差點被看到！她睜眼時別動');input.hold=false;santa.ramp=0;if(santa.hp<=0)return lose('gift');S.phase='doze';S.pt=0;S.dur=1;face.tgt=0;face.gaze=0;S.watch=[];snoreOn=true;label('好險…她又睡著了');$('alarm').style.opacity=0}else return lose(bad)}}
@@ -631,7 +632,7 @@ addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key===' ')input.hold=false}
 if(matchMedia('(pointer:fine)').matches)$('thumb').textContent='按住空白鍵或滑鼠跑 · ← → 換道';
 const NIGHTS=[[0x0c1230,0xfff3c4,0x1a2150],[0x0a3542,0xc8f5ff,0x14505c],[0x2d1248,0xffc9f0,0x47246c],[0x3d1118,0xff9a6a,0x5a1c24]];
 function sky(){const n=NIGHTS[Math.min(S.night-1,3)],c=C(n[0]);scene.background.copy(c);scene.fog.color.copy(c);moonM.color.copy(C(n[1]));floorM.color.copy(C(n[2]))}
-const begin=next=>{audioInit();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});{const keep=next===true&&S.mode==='win'?S.score:0;S.night=keep?S.night+1:1;reset();S.score=keep;S.carry=keep;sky();if(S.night>1)toast('第 '+S.night+' 夜：夢魔更快了')}sfx.bell();sfx.hoho();S.intro=seen.intro?0:4.6;if(S.intro){seen.intro=1;S.dur=.4;tip('intro','夢魔在偷她的牙！等等會吐出來打你')}};
+const begin=next=>{audioInit();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});{const keep=next===true&&S.mode==='win'?S.score:0;S.night=keep?S.night+1:1;reset();S.score=keep;S.carry=keep;sky();if(S.night>1)toast('第 '+S.night+' 夜：夢魔更快，得分 ×'+NB().toFixed(2))}sfx.bell();sfx.hoho();S.intro=seen.intro?0:4.6;if(S.intro){seen.intro=1;S.dur=.4;tip('intro','夢魔在偷她的牙！等等會吐出來打你')}};
 $('bShare').addEventListener('click',async()=>{const ok=S.mode==='win',b=$('bShare'),url=location.href.split('#')[0],txt=ok?`我在《平安夜別吵醒她》第 ${S.night} 夜把禮物送到了，${$('eRank').textContent} 級 ${S.score} 分，還撿到一顆橘子。換你試試：`:`我在《平安夜別吵醒她》被夢魔笑了，還差 ${Math.max(0,Math.ceil(LEN-santa.p))} 公尺。換你試試：`;
   try{if(navigator.share){await navigator.share({text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt+url);b.textContent='已複製，貼給朋友吧'}catch(e){b.textContent='無法複製，請截圖分享'}});
