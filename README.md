@@ -30,3 +30,10 @@
 - `head.glb`：她的頭部模型。
 
 要用網頁伺服器開（例如 GitHub Pages），直接點兩下開檔案會讀不到模型。數值都在 `index.html` 裡「可調數值」那一段。
+
+## 聲音素材
+
+- 樂器音色（`snd/` 裡的音樂盒、木魚、木琴、鐘琴、長號、定音鼓、口哨、撥弦、人聲、弱音小號）：取自 [FluidR3_GM 音色庫](https://github.com/gleitz/midi-js-soundfonts)，授權為 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/us/)，有調整音量與長度。
+- 打呼與倒吸一口氣（`snd/snore_*.mp3`、`snd/gasp.mp3`）：Freesound 上的 CC0 錄音（Erik Pritzens、swapnil_gt 的 Snoring，jayfrosting 的 Gasp 4），有剪輯並加強顫動。
+- 樂曲〈平安夜〉為公有領域。
+- 取樣檔載不到時，遊戲會自動改用合成音。
