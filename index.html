@@ -413,12 +413,12 @@ teeth(){out.teeth=1;tip('teeth','他在裝牙。滿 6 顆會掃射，他鼓起�
     after(.12,()=>{const i=demon.alt^=1;demon.ht[i]=1;jolt=1;sfx.plink(demon.teeth);word('啵',faceW(P.mouth),24);if(--S.teethLeft<=0)S.toothless=true;carry(toothModel(.95),false,()=>{demon.teeth=Math.min(6,demon.teeth+1);sfx.tick()});after(gap,step)})};
   after(.55,step)},
 mouth(){out.mouth=1;face.mouthOut=true;const rc=rnd(.3,1.8);label('嘴巴出動','warn');tip('mouth','嘴巴的圈圈裡你變慢，繞遠一點');
-  const m=organClone(LIPS,new V3(0,-.325,.66),HS*1.7);fx.add(m);throwFx(P.mouth);
+  const m=organClone(LIPS,new V3(0,-.325,.66),HS*2.5);fx.add(m);throwFx(P.mouth);
   const ln=laneOf(santa.x)===1?(Math.random()<.5?0:2):laneOf(santa.x);const to=new V3(LX[ln],1.5,ahead(11));
-  const R=2.3,disc=mesh(new THREE.CircleGeometry(R,30),new THREE.MeshBasicMaterial({color:C(0x9b6bff),transparent:true,opacity:.22,depthWrite:false}),to.x,.04,to.z);disc.rotation.x=-Math.PI/2;
+  const R=2.3,disc=mesh(new THREE.CircleGeometry(R,30),new THREE.MeshBasicMaterial({color:C(0x9b6bff),transparent:true,opacity:.36,depthWrite:false}),to.x,.04,to.z);disc.rotation.x=-Math.PI/2;
   flight(m,faceW(P.mouth),()=>to,.9,3,()=>{fx.add(disc);let t=0,rt=0;const h={x:to.x,o:disc,r:R,slow:true};haz.push(h);mouthRef={x:to.x,z:to.z,R};
-    ents.push(dt=>{t+=dt;rt-=dt;m.position.y=1.5+Math.sin(t*5)*.15;m.scale.setScalar(HS*1.7*(1+.12*Math.sin(t*9)));snoreBoost=1;
-      if(rt<=0){rt=.55;const r=mesh(new THREE.RingGeometry(.9,1,30),new THREE.MeshBasicMaterial({color:C(0xc9a8ff),transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}),to.x,.06,to.z);r.rotation.x=-Math.PI/2;fx.add(r);let k=0;
+    ents.push(dt=>{t+=dt;rt-=dt;m.position.y=1.5+Math.sin(t*5)*.15;m.scale.set(HS*2.5,HS*2.5*(1+.45*Math.max(0,Math.sin(t*5.7))),HS*2.5);snoreBoost=1;
+      if(rt<=0){rt=.55;word(Math.random()<.5?'Z':'z',new V3(to.x+rnd(-.5,.5),2.6,to.z),20+((Math.random()*12)|0));const r=mesh(new THREE.RingGeometry(.9,1,30),new THREE.MeshBasicMaterial({color:C(0xc9a8ff),transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}),to.x,.06,to.z);r.rotation.x=-Math.PI/2;fx.add(r);let k=0;
         ents.push(d=>{k+=d*1.6;r.scale.setScalar(.3+k*R);r.material.opacity=.8*(1-k);if(k>=1){fx.remove(r);return false}return true})}
       if(Math.hypot(to.x-santa.x,to.z-sz())<R)santa.slow=.32;
       if(t>7||recalled(rc)||sz()<to.z-R-.5){mouthRef=null;snoreBoost=0;fx.remove(disc);haz.splice(haz.indexOf(h),1);flight(m,m.position.clone(),()=>faceW(P.mouth),.8,3,()=>{fx.remove(m);out.mouth=0;face.mouthOut=false;S.teethLeft=12});return false}
