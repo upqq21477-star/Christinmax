@@ -379,7 +379,7 @@ const picks=[];function spawnPick(){const bell=true,g=new THREE.Group();
   if(bell){const gm=new THREE.MeshStandardMaterial({color:C(0xffd166),emissive:C(0x7a5200),roughness:.3,metalness:.4});g.add(mesh(new THREE.ConeGeometry(.4,.55,12),gm,0,.1,0));g.add(mesh(new THREE.SphereGeometry(.2,8,8),gm,0,.36,0));g.add(mesh(new THREE.SphereGeometry(.1,6,6),M(0x8a5a2b),0,-.22,0))}
   else{const k=new THREE.Group();k.add(mesh(new THREE.CylinderGeometry(.45,.45,.12,14),M(0xc98a45)));for(let i=0;i<5;i++)k.add(mesh(new THREE.SphereGeometry(.07,6,6),M(0x4a2a1c),Math.cos(i*1.3)*.24,.07,Math.sin(i*1.3)*.24));k.rotation.x=Math.PI/2;g.add(k)}
   g.userData.bell=bell;g.position.set(LX[(Math.random()*3)|0],.9,sz()-22);fx.add(g);picks.push(g)}
-const GIFTS=[[0,'一塊煤炭'],[7000,'一隻襪子'],[8500,'手織圍巾'],[9600,'泰迪熊'],[10700,'音樂盒'],[11800,'北極星水晶球']];
+const GIFTS=[[0,'一塊煤炭'],[9000,'一隻襪子'],[12000,'手織圍巾'],[15000,'泰迪熊'],[17500,'音樂盒'],[20000,'北極星水晶球']];
 function pluck(p,dur,cb){if(dur>.3){say(TALK.pluck);sfx.stretch(dur);word('嗯～～',faceW(p),20)}grabP=p;pull=dur;pullDur=dur;after(dur,()=>{sfx.pop();sfx.boing();wob=1;word('啵！',faceW(p),36);demon.spin=1;demonPunch=1;cb()})}
 function toothModel(sc){const g=new THREE.Group(),m=M(0xfffdf2,{roughness:.25});const c=mesh(new THREE.SphereGeometry(.3,10,8),m,0,.12,0);c.scale.set(1,.85,.9);g.add(c);
   for(const s of[-1,1]){g.add(mesh(new THREE.SphereGeometry(.13,6,6),m,s*.14,.36,0));const r=mesh(new THREE.ConeGeometry(.13,.5,7),M(0xf1e3c4),s*.14,-.28,0);r.rotation.x=Math.PI;g.add(r)}
@@ -472,8 +472,8 @@ function startOmen(){S.phase='omen';S.pt=0;const L=LV();S.dur=S.startle?1.2:Math
   if(L>=4){let b;do{b=(Math.random()*3)|0}while(b===a);S.watch.push(b)}
   slimes.forEach(s=>s.life=Math.min(s.life,.6));label('離開紅燈道，然後別動','warn');say(['噓！','她要醒了','快躲快躲'],1);
   tip('omen','躲開紅燈那條道，然後放開手指')}
-function startAwake(){buzz(25);S.phase='awake';S.pt=0;S.dur=rnd(2.1,2.9);face.tgt=1;face.gaze=S.watch.reduce((s,l)=>s+l-1,0)/S.watch.length;sfx.wake();label('醒了！不要動','red');$('alarm').style.opacity=.55}
-function startDoze(){if(S.mode==='play'){gain(200,'沒被發現');santa.hp=Math.min(100,santa.hp+6);say(TALK.safe)}S.phase='doze';S.pt=0;S.dur=1;face.tgt=0;face.gaze=0;S.watch=[];snoreOn=true;label('又睡著了');$('alarm').style.opacity=0}
+function startAwake(){S.late=!S.startle&&santa.sinceRun<.3;if(S.late)word('煞！',new V3(santa.x,2.6,sz()),34);buzz(25);S.phase='awake';S.pt=0;S.dur=rnd(2.1,2.9);face.tgt=1;face.gaze=S.watch.reduce((s,l)=>s+l-1,0)/S.watch.length;sfx.wake();label('醒了！不要動','red');$('alarm').style.opacity=.55}
+function startDoze(){if(S.mode==='play'){gain(200,'沒被發現');if(S.late){S.late=0;gain(150,'極限煞車');tip('late','她睜眼前一刻才停，有極限煞車加分')}santa.hp=Math.min(100,santa.hp+6);say(TALK.safe)}S.phase='doze';S.pt=0;S.dur=1;face.tgt=0;face.gaze=0;S.watch=[];snoreOn=true;label('又睡著了');$('alarm').style.opacity=0}
 
 function lose(why){if(S.mode!=='play')return;S.mode='lose';buzz([80,60,160]);demonLaugh=3;say(['略略略～'],1,1);after(.5,()=>sfx.razz(5));snoreOn=false;face.tgt=1;face.gaze=laneOf(santa.x)-1;$('alarm').style.opacity=.8;sfx.lose();
   label(why==='gift'?'禮物碎了':'被看見了','red');
@@ -487,7 +487,7 @@ function win(){S.mode='win';snoreOn=false;buzz([30,40,30,40,90]);for(let i=0;i<4
   setTimeout(()=>endPanel(true,nb?'new':''),2600)}
 function endPanel(ok,why){$('alarm').style.opacity=0;$('eRank').textContent=ok?['D','C','B','A','S','SS'][S.tier]:'';{const m=[];if(ok){if(!S.hits)m.push('無傷');if(!S.startles)m.push('沒吵醒她');if(S.time<120)m.push('兩分鐘內');if(santa.bells>=3)m.push('叮噹滿身')}$('eMed').textContent=m.length?'徽章：'+m.join('、'):''}$('pEnd').classList.add('show');
   $('eTitle').textContent=ok?'大橘大利，今晚吃橘':why==='gift'?'禮物碎光了':'她看見你了';
-  $('eStat').textContent=`驚險閃過 ${S.cnt['驚險閃過']||0} 次 · 躲過睜眼 ${S.cnt['沒被發現']||0} 次 · 最高倍率 ×${S.maxMult.toFixed(1)} · 被打中 ${S.hits} 次`;
+  $('eStat').textContent=`驚險閃過 ${S.cnt['驚險閃過']||0} 次 · 躲過睜眼 ${S.cnt['沒被發現']||0} 次 · 極限煞車 ${S.cnt['極限煞車']||0} 次 · 最高倍率 ×${S.maxMult.toFixed(1)} · 被打中 ${S.hits} 次`;
   $('bAgain').textContent=ok?'挑戰第 '+(S.night+1)+' 夜（更快，分數累計）':'再送一次';$('bReset').style.display=ok?'block':'none';{const b=$('bShare');b.textContent='分享成績';b.style.display=self===top?'block':'none'}
   $('eMsg').textContent=ok?`第 ${S.night} 夜送達！夢魔變成一顆橘子，歸你了。你送出的禮物：${GIFTS[S.tier][1]}（第 ${S.tier+1} 級，共 6 級）。`+(S.tier<5?`再 ${GIFTS[S.tier+1][0]-S.ns} 分就能送「${GIFTS[S.tier+1][1]}」。`:'這是最好的禮物。')+(why==='new'?'新紀錄！':''):why==='gift'?'夢魔：「略略略～」被五官打中太多次，禮物只剩包裝紙。':why==='move'?'她睜眼的時候你還在動。徵兆出現後記得放開手指。':'她盯著的就是你站的那條道。紅燈一閃就要換道。';
   $('eTime').textContent=S.time.toFixed(1);$('eHp').textContent=Math.round(santa.hp)+'%';$('eScore').textContent=ok?S.score:'—';
@@ -534,18 +534,18 @@ function update(dt){
   if(input.lane!==santa.ln){if(santa.ln!==undefined)noise(.07,.05,1700,1.2);santa.ln=input.lane}
   santa.inv=Math.max(0,santa.inv-dt);santa.boost=Math.max(0,santa.boost-dt);
   const k=santa.slip?1.3:9*(1-.12*santa.bells);santa.x=clamp(santa.x+((LX[input.lane]-santa.x)*k+santa.pullX)*dt,-LW-.2,LW+.2);
-  let v=0;
+  let v=0;santa.own=0;
   if(santa.stun>0){santa.stun-=dt;santa.p=Math.max(0,santa.p-santa.kb/.55*dt);santa.glide=0}
-  else{if(input.hold&&!(S.intro>1)){santa.ramp=Math.min(1,santa.ramp+dt/6);v=SPEED*(1+.6*santa.ramp)*santa.slow*Math.max(.8,1-.05*santa.bells)*(santa.boost>0?1.5:1)}else santa.ramp=0;
+  else{if(input.hold&&!(S.intro>1)){santa.ramp=Math.min(1,santa.ramp+dt/6);v=SPEED*(1+.6*santa.ramp)*santa.slow*Math.max(.8,1-.05*santa.bells)*(santa.boost>0?1.5:1);santa.own=v}else santa.ramp=0;
     if(santa.slip){santa.glide=Math.max(santa.glide*(1-.25*dt),v,2.4);v=Math.max(v,santa.glide)}else santa.glide=0;
     v+=santa.pullZ;santa.p+=v*dt}
-  santa.v=v;
-  if(!input.hold&&v<.05&&santa.stun<=0){santa.still=(santa.still||0)+dt;if(santa.still>.25&&!santa.dropped&&santa.bells>0){santa.dropped=1;santa.bells--;toast('停下來，鈴鐺掉了一顆');sfx.drop()}}else{santa.still=0;santa.dropped=0}
+  santa.v=v;santa.sinceRun=input.hold&&v>.1?0:(santa.sinceRun||0)+dt;
+  if(S.phase==='omen'||S.phase==='awake'){santa.still=-.6;santa.dropped=0}else if(!input.hold&&v<.05&&santa.stun<=0){santa.still=(santa.still||0)+dt;if(santa.still>.25&&!santa.dropped&&santa.bells>0){santa.dropped=1;santa.bells--;toast('停下來，鈴鐺掉了一顆');sfx.drop()}}else{santa.still=0;santa.dropped=0}
   if(santa.p>S.maxP){S.score+=(santa.p-S.maxP)*10*S.mult*NB();S.maxP=santa.p}
-  if(v>.1&&santa.stun<=0&&(S.phase==='dream'||S.phase==='recall')){S.mult=Math.min(5,S.mult+dt*.08*(1+.4*santa.bells));if(S.mult>=1.5)tip('mult','沒被打中，倍率就一直漲')}
-  if(santa.ramp>=1&&v>0&&santa.stun<=0){S.score+=30*dt*S.mult*NB();const e=$('gain');e.textContent='極速 +'+Math.round(30*S.mult)+'/秒';gainT=.3}
-  {const live=S.phase==='dream'||S.phase==='recall',loud=live&&santa.boost<=0?Math.max(0,v-3.2)*(16+40*santa.p/LEN)*(1+.15*santa.bells):0;S.noise=clamp(S.noise+(loud>0?loud:-14)*dt,0,100);if(S.noise>45)tip('noise','太吵了！放開一下讓吵醒值下降');
-   if(S.noise>=100&&live){S.noise=0;S.mult=1;S.startles++;santa.hp=Math.max(1,santa.hp-8);say(TALK.startle,1);S.queue.length=0;if(S.phase==='dream')startRecall();S.startle=true;S.rt=9;label('太吵了！她被你吵醒','red');toast('驚醒！');sfx.wake()}}
+  if(v>.1&&santa.stun<=0&&(S.phase==='dream'||S.phase==='recall')){S.mult=Math.min(5,S.mult+dt*.08*(.6+1.6*santa.ramp)*(1+.4*santa.bells));if(S.mult>=1.5)tip('mult','沒被打中倍率就漲，跑越快漲越快')}
+  if(santa.ramp>=1&&v>0&&santa.stun<=0){S.score+=60*dt*S.mult*NB();const e=$('gain');e.textContent='極速 +'+Math.round(60*S.mult*NB())+'/秒';gainT=.3}
+  {const live=S.phase==='dream'||S.phase==='recall',loud=live&&santa.boost<=0?Math.max(0,santa.own-3.2)*(16+40*santa.p/LEN)*(1+.15*santa.bells):0;S.noise=clamp(S.noise+(loud>0?loud:-14)*dt,0,100);if(S.noise>45)tip('noise','太吵了！放開一下讓吵醒值下降');
+   if(S.noise>=100&&live){S.noise=0;S.mult=1;S.startles++;santa.hp=Math.max(1,santa.hp-5);say(TALK.startle,1);S.queue.length=0;if(S.phase==='dream')startRecall();S.startle=true;S.rt=9;label('太吵了！她被你吵醒','red');toast('驚醒！');sfx.wake()}}
   if(S.phase==='awake'&&S.pt>.35){const bad=S.watch.includes(laneOf(santa.x))?'lane':(input.hold||v>.05)?'move':'';if(bad){if(S.round===1&&!S.grace){S.grace=1;santa.hp=Math.max(0,santa.hp-30);S.mult=1;shake=.6;sfx.hit();bits(santa.x,1.6,sz());toast(bad==='lane'?'差點被看到！別站紅燈道':'差點被看到！她睜眼時別動');input.hold=false;santa.ramp=0;if(santa.hp<=0)return lose('gift');S.phase='doze';S.pt=0;S.dur=1;face.tgt=0;face.gaze=0;S.watch=[];snoreOn=true;label('好險…她又睡著了');$('alarm').style.opacity=0}else return lose(bad)}}
   S.maxMult=Math.max(S.maxMult,S.mult);if(!S.fin&&LEN-santa.p<30){S.fin=1;toast('床頭到了，最後衝刺！');say(['不准過去！','等一下啦！','我不要變橘子'],1)}
   if(santa.p>=LEN){santa.p=LEN;return win()}
