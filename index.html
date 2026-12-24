@@ -112,6 +112,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="stat"><div><b id="eTime">0</b>秒數</div><div><b id="eHp">0</b>禮物完整度</div><div><b id="eScore">0</b>分數</div></div>
     <button class="go" id="bAgain" type="button">再送一次</button>
     <button id="bReset" type="button" style="display:none;width:100%;min-height:44px;margin-top:10px;border:1.5px solid #fff1d688;border-radius:12px;background:none;color:var(--cream);font:500 15px 'Noto Sans TC',sans-serif">回到第 1 夜</button>
+    <button id="bShare" type="button" style="display:none;width:100%;min-height:44px;margin-top:10px;border:1.5px solid #ffd16699;border-radius:12px;background:none;color:var(--gold);font:900 15px 'Noto Sans TC',sans-serif">分享成績</button>
     <p id="eBest" style="text-align:center;font-size:13px;opacity:.8;margin-top:10px"></p>
   </div></div>
 </div>
@@ -464,7 +465,7 @@ function win(){S.mode='win';snoreOn=false;buzz([30,40,30,40,90]);for(let i=0;i<4
   setTimeout(()=>endPanel(true,nb?'new':''),2600)}
 function endPanel(ok,why){$('alarm').style.opacity=0;$('eRank').textContent=ok?['D','C','B','A','S','SS'][S.tier]:'';{const m=[];if(ok){if(!S.hits)m.push('無傷');if(!S.startles)m.push('沒吵醒她');if(S.time<120)m.push('兩分鐘內');if(santa.bells>=3)m.push('叮噹滿身')}$('eMed').textContent=m.length?'徽章：'+m.join('、'):''}$('pEnd').classList.add('show');
   $('eTitle').textContent=ok?'大橘大利，今晚吃橘':why==='gift'?'禮物碎光了':'她看見你了';
-  $('bAgain').textContent=ok?'挑戰第 '+(S.night+1)+' 夜（更快，分數累計）':'再送一次';$('bReset').style.display=ok?'block':'none';
+  $('bAgain').textContent=ok?'挑戰第 '+(S.night+1)+' 夜（更快，分數累計）':'再送一次';$('bReset').style.display=ok?'block':'none';{const b=$('bShare');b.textContent='分享成績';b.style.display=self===top?'block':'none'}
   $('eMsg').textContent=ok?`第 ${S.night} 夜送達！夢魔變成一顆橘子，歸你了。你送出的禮物：${GIFTS[S.tier][1]}（第 ${S.tier+1} 級，共 6 級）。`+(S.tier<5?`再 ${GIFTS[S.tier+1][0]-S.ns} 分就能送「${GIFTS[S.tier+1][1]}」。`:'這是最好的禮物。')+(why==='new'?'新紀錄！':''):why==='gift'?'夢魔：「略略略～」被五官打中太多次，禮物只剩包裝紙。':why==='move'?'她睜眼的時候你還在動。徵兆出現後記得放開手指。':'她盯著的就是你站的那條道。紅燈一閃就要換道。';
   $('eTime').textContent=S.time.toFixed(1);$('eHp').textContent=Math.round(santa.hp)+'%';$('eScore').textContent=ok?S.score:'—';
   $('eBest').textContent=S.best?`最佳：${S.best.score} 分（${S.best.time} 秒，禮物 ${S.best.hp}%）`:'還沒有送達紀錄'}
@@ -611,6 +612,9 @@ addEventListener('keydown',e=>{if(S.mode!=='play')return;if(e.key==='ArrowLeft')
 addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key===' ')input.hold=false});
 if(matchMedia('(pointer:fine)').matches)$('thumb').textContent='按住空白鍵或滑鼠跑 · ← → 換道';
 const begin=next=>{audioInit();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});{const keep=next===true&&S.mode==='win'?S.score:0;S.night=keep?S.night+1:1;reset();S.score=keep;S.carry=keep;if(S.night>1)toast('第 '+S.night+' 夜：夢魔更快了')}sfx.bell();sfx.hoho();S.intro=seen.intro?0:4.6;if(S.intro){seen.intro=1;S.dur=.4;tip('intro','夢魔在偷她的牙！等等會吐出來打你')}};
+$('bShare').addEventListener('click',async()=>{const ok=S.mode==='win',b=$('bShare'),url=location.href.split('#')[0],txt=ok?`我在《平安夜別吵醒她》第 ${S.night} 夜把禮物送到了，${$('eRank').textContent} 級 ${S.score} 分，還撿到一顆橘子。換你試試：`:`我在《平安夜別吵醒她》被夢魔笑了，還差 ${Math.max(0,Math.ceil(LEN-santa.p))} 公尺。換你試試：`;
+  try{if(navigator.share){await navigator.share({text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt+url);b.textContent='已複製，貼給朋友吧'}catch(e){b.textContent='無法複製，請截圖分享'}});
 $('bStart').addEventListener('click',()=>begin());$('bAgain').addEventListener('click',()=>begin(S.mode==='win'));$('bReset').addEventListener('click',()=>begin());
 $('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted?'靜音':'聲音';if(mg)mg.gain.value=muted?0:1});
 window.claude?.hot?.snapshot?.(()=>({best:S.best}));
