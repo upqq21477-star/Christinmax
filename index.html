@@ -111,6 +111,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <p id="eMed"></p>
     <div class="stat"><div><b id="eTime">0</b>秒數</div><div><b id="eHp">0</b>禮物完整度</div><div><b id="eScore">0</b>分數</div></div>
     <button class="go" id="bAgain" type="button">再送一次</button>
+    <button id="bReset" type="button" style="display:none;width:100%;min-height:44px;margin-top:10px;border:1.5px solid #fff1d688;border-radius:12px;background:none;color:var(--cream);font:500 15px 'Noto Sans TC',sans-serif">回到第 1 夜</button>
     <p id="eBest" style="text-align:center;font-size:13px;opacity:.8;margin-top:10px"></p>
   </div></div>
 </div>
@@ -309,13 +310,13 @@ function music(){if(!ac||S.mode!=='play')return;const target=S.maxP/LEN*SONG.len
 
 /* ---------- 狀態 ---------- */
 const S={mode:'load',phase:'doze',pt:0,dur:0,round:0,queue:[],watch:[],time:0,best:null};
-const input={hold:false,lane:1};
+const input={hold:false,lane:1};S.night=1;S.carry=0;
 const out={eyes:0,teeth:0,mouth:0,tongue:0,nose:0};
 const ents=[];let slimes=[];const haz=[];const seen={};const used={};let lvShown=1,snPh=0;S.teethLeft=12;S.noise=0;S.score=0;S.maxP=0;santa.ramp=0;S.mult=1;santa.bells=0;santa.boost=0;S.tilt=0;S.tiltTo=0;S.rollT=10;S.nextPick=26;S.idle=0;S.lastRoll=0;S.lastBig=0;
 santa.bm=[];for(let i=0;i<5;i++){const b=mesh(new THREE.SphereGeometry(.09,6,6),new THREE.MeshBasicMaterial({color:C(0xffd166)}),.1+Math.cos(i*1.26)*.3,.86+Math.sin(i*1.26)*.3,.72);b.visible=false;santa.g.add(b);santa.bm.push(b)}
 face.ag=0;face.eyeOut=[false,false];
 const LV=()=>clamp(1+Math.floor(santa.p/LEN*5),1,5);
-const DL=()=>Math.min(7,LV()-1+(S.mult-1)*.5);
+const DL=()=>Math.min(6+S.night,LV()-1+(S.night-1)*1.4+(S.mult-1)*.5);
 const outN=()=>['eyes','teeth','mouth','tongue','nose'].filter(k=>out[k]>0).length;
 const recalled=rc=>(S.phase==='recall'||S.phase==='omen')&&S.rt>rc;
 let shake=0,clock=0;
@@ -435,7 +436,7 @@ const ATK={eyes:RAW.eyes,teeth:RAW.teeth,
 /* ---------- 回合 ---------- */
 function startDream(){S.phase='dream';S.pt=0;S.round++;const L=LV();let q;
   if(S.round===1)q=[];
-  else{const n=[1,2,3,3,4][L-1],gap=[3,2.4,1.8,1.4,1.1][L-1];let a=['eyes','mouth','tongue','nose'].sort((x,y)=>(used[x]||0)-(used[y]||0)+Math.random()-.5).slice(0,n);
+  else{const n=Math.min(4,[1,2,3,3,4][L-1]+S.night-1),gap=[3,2.4,1.8,1.4,1.1][L-1];let a=['eyes','mouth','tongue','nose'].sort((x,y)=>(used[x]||0)-(used[y]||0)+Math.random()-.5).slice(0,n);
     if(a.includes('mouth')){a=a.filter(k=>k!=='mouth');a.push('mouth')}q=a.map((k,i)=>[.6+i*gap,k])}
   S.queue=q;if(LEN-santa.p>9)ATK.teeth();S.holdAfter=[7.5,6.5,5.5,4.8,4.2][L-1];S.last=0;S.toothless=false;snoreOn=true;label('熟睡中 · 打呼規律')}
 function startRecall(){S.phase='recall';S.pt=0;S.rt=0;label('打呼變急…快醒了','warn');tip('recall','打呼變急＝她快醒了')}
@@ -454,12 +455,13 @@ function win(){S.mode='win';snoreOn=false;for(let i=0;i<46;i++){const q=mesh(new
   {const o=new THREE.Group();o.add(mesh(new THREE.SphereGeometry(.55,14,12),M(0xff9a1f,{emissive:C(0x6a2a00)})));o.add(mesh(new THREE.CylinderGeometry(.05,.05,.2,6),M(0x1f6b4a),0,.6,0));fx.add(o);
    demon.updateMatrixWorld(true);const from=demon.localToWorld(new V3(0,1,0)),to=new V3(santa.x,2.9,sz());flight(o,from,()=>to,1.2,3,()=>tone(1320,.2,'sine',.2));say(['不！我變成橘——'],1,1)}
   const g=santa.gift;santa.g.remove(g);g.scale.setScalar(1.5);g.position.set(santa.x,1.95,bedhead.position.z+2.9);fx.add(g);
-  S.score=Math.round(S.score+santa.hp*10+Math.max(0,200-S.time)*5);const score=S.score;S.tier=GIFTS.filter(q=>score>=q[0]).length-1;g.scale.setScalar(1.2+S.tier*.3);
+  S.score=Math.round(S.score+santa.hp*10+Math.max(0,200-S.time)*5);const score=S.score;S.ns=score-S.carry;S.tier=GIFTS.filter(q=>S.ns>=q[0]).length-1;g.scale.setScalar(1.2+S.tier*.3);
   let nb=false;if(!S.best||score>S.best.score){S.best={score,time:+S.time.toFixed(1),hp:Math.round(santa.hp)};nb=true;try{localStorage.setItem('xmas-sneak-best',JSON.stringify(S.best))}catch(e){}}
   setTimeout(()=>endPanel(true,nb?'new':''),2600)}
 function endPanel(ok,why){$('alarm').style.opacity=0;$('eRank').textContent=ok?['D','C','B','A','S','SS'][S.tier]:'';{const m=[];if(ok){if(!S.hits)m.push('無傷');if(!S.startles)m.push('沒吵醒她');if(S.time<120)m.push('兩分鐘內');if(santa.bells>=3)m.push('叮噹滿身')}$('eMed').textContent=m.length?'徽章：'+m.join('、'):''}$('pEnd').classList.add('show');
   $('eTitle').textContent=ok?'大橘大利，今晚吃橘':why==='gift'?'禮物碎光了':'她看見你了';
-  $('eMsg').textContent=ok?`夢魔變成一顆橘子，歸你了。你送出的禮物：${GIFTS[S.tier][1]}（第 ${S.tier+1} 級，共 6 級）。`+(S.tier<5?`再 ${GIFTS[S.tier+1][0]-S.score} 分就能送「${GIFTS[S.tier+1][1]}」。`:'這是最好的禮物。')+(why==='new'?'新紀錄！':''):why==='gift'?'夢魔：「略略略～」被五官打中太多次，禮物只剩包裝紙。':why==='move'?'她睜眼的時候你還在動。徵兆出現後記得放開手指。':'她盯著的就是你站的那條道。紅燈一閃就要換道。';
+  $('bAgain').textContent=ok?'挑戰第 '+(S.night+1)+' 夜（更快，分數累計）':'再送一次';$('bReset').style.display=ok?'block':'none';
+  $('eMsg').textContent=ok?`第 ${S.night} 夜送達！夢魔變成一顆橘子，歸你了。你送出的禮物：${GIFTS[S.tier][1]}（第 ${S.tier+1} 級，共 6 級）。`+(S.tier<5?`再 ${GIFTS[S.tier+1][0]-S.ns} 分就能送「${GIFTS[S.tier+1][1]}」。`:'這是最好的禮物。')+(why==='new'?'新紀錄！':''):why==='gift'?'夢魔：「略略略～」被五官打中太多次，禮物只剩包裝紙。':why==='move'?'她睜眼的時候你還在動。徵兆出現後記得放開手指。':'她盯著的就是你站的那條道。紅燈一閃就要換道。';
   $('eTime').textContent=S.time.toFixed(1);$('eHp').textContent=Math.round(santa.hp)+'%';$('eScore').textContent=ok?S.score:'—';
   $('eBest').textContent=S.best?`最佳：${S.best.score} 分（${S.best.time} 秒，禮物 ${S.best.hp}%）`:'還沒有送達紀錄'}
 function reset(){ents.length=0;haz.length=0;slimes=[];while(fx.children.length)fx.remove(fx.children[0]);
@@ -574,7 +576,7 @@ function draw(dt){
   moon.position.set(-5,12,sz()+9);moon.target.position.set(0,2,sz()-8);
   // 介面
   $('prog').style.width=(santa.p/LEN*100).toFixed(1)+'%';$('rem').textContent=Math.max(0,Math.ceil(LEN-santa.p));$('time').textContent=Math.round(S.score);if(gainT>0){gainT-=dt;if(gainT<=0)$('gain').textContent=''}
-  $('hpi').style.width=santa.hp+'%';$('nzi').style.width=S.noise+'%';$('nzi').style.background=S.noise>70?'#ff3b4e':'#ff9f1c';{const L=LV();$('lv').textContent=L;if(S.mode==='play'&&L>lvShown){lvShown=L;toast('等級 '+L);sfx.bell();say(TALK.lv,1)}}
+  $('hpi').style.width=santa.hp+'%';$('nzi').style.width=S.noise+'%';$('nzi').style.background=S.noise>70?'#ff3b4e':'#ff9f1c';{const L=LV();$('lv').textContent=L+(S.night>1?'·夜'+S.night:'');if(S.mode==='play'&&L>lvShown){lvShown=L;toast('等級 '+L);sfx.bell();say(TALK.lv,1)}}
   $('thumb').style.opacity=S.mode==='play'&&S.time<9&&santa.p<2&&!(S.intro>1)?1:0;
   const ls=$('lanes').children;for(let i=0;i<3;i++)ls[i].className=i===input.lane?'on':'';
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').textContent=''}
@@ -602,8 +604,8 @@ addEventListener('blur',()=>{input.hold=false});
 addEventListener('keydown',e=>{if(S.mode!=='play')return;if(e.key==='ArrowLeft')input.lane=Math.max(0,input.lane-1);else if(e.key==='ArrowRight')input.lane=Math.min(2,input.lane+1);else if(e.key==='ArrowUp'||e.key===' ')input.hold=true;else return;e.preventDefault()});
 addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key===' ')input.hold=false});
 if(matchMedia('(pointer:fine)').matches)$('thumb').textContent='按住空白鍵或滑鼠跑 · ← → 換道';
-const begin=()=>{audioInit();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});reset();sfx.bell();sfx.hoho();S.intro=seen.intro?0:4.6;if(S.intro){seen.intro=1;S.dur=.4;tip('intro','夢魔在偷她的牙！等等會吐出來打你')}};
-$('bStart').addEventListener('click',begin);$('bAgain').addEventListener('click',begin);
+const begin=next=>{audioInit();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});{const keep=next===true&&S.mode==='win'?S.score:0;S.night=keep?S.night+1:1;reset();S.score=keep;S.carry=keep;if(S.night>1)toast('第 '+S.night+' 夜：夢魔更快了')}sfx.bell();sfx.hoho();S.intro=seen.intro?0:4.6;if(S.intro){seen.intro=1;S.dur=.4;tip('intro','夢魔在偷她的牙！等等會吐出來打你')}};
+$('bStart').addEventListener('click',()=>begin());$('bAgain').addEventListener('click',()=>begin(S.mode==='win'));$('bReset').addEventListener('click',()=>begin());
 $('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted?'靜音':'聲音';if(mg)mg.gain.value=muted?0:1});
 window.claude?.hot?.snapshot?.(()=>({best:S.best}));
 
