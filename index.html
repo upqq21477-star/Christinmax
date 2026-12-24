@@ -273,6 +273,11 @@ function applyFace(dt){
 }
 function popRing(p){const r=mesh(new THREE.RingGeometry(.7,1,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthTest:false}),p.x,p.y,p.z+.3);r.userData.k=0;fx.add(r);shake=Math.max(shake,.3);for(let i=0;i<9;i++){const q=mesh(new THREE.BoxGeometry(.22,.22,.22),new THREE.MeshBasicMaterial({color:C(i%2?0xffd166:0xffffff)}),p.x,p.y,p.z+.4);q.userData.k=0;fx.add(q);const a=i*.7,vx=Math.cos(a)*5,vy=Math.sin(a)*5+3;let u=0;ents.push(dt=>{u+=dt;q.position.x+=vx*dt;q.position.y+=(vy-14*u)*dt;q.position.z+=3*dt;q.rotation.z+=dt*12;if(u>.6){fx.remove(q);return false}return true})}let t=0;ents.push(dt=>{t+=dt/.45;r.scale.setScalar(.2+t*1.5);r.material.opacity=1-t;if(t>=1){fx.remove(r);return false}return true})}
 const faceW=v=>{bedhead.updateMatrixWorld(true);return face.hm.localToWorld(v.clone())};
+function noseModel(){const B=c=>new THREE.MeshBasicMaterial({color:C(c)}),g=new THREE.Group(),sk=M(0xf0bfa6,{roughness:.55}),dk=B(0x3a1512);
+  const bulb=mesh(new THREE.SphereGeometry(.62,16,12),sk,0,0,0);bulb.scale.set(1.25,.82,.9);g.add(bulb);
+  for(const s of[-1,1]){const w=mesh(new THREE.SphereGeometry(.36,12,10),sk,s*.62,-.1,-.08);g.add(w);const h=mesh(new THREE.SphereGeometry(.2,10,8),dk,s*.3,-.2,.47);h.scale.set(.9,1.15,.45);g.add(h);(g.userData.nos=g.userData.nos||[]).push(h)}
+  const br=mesh(new THREE.SphereGeometry(.4,10,8),sk,0,.42,-.22);br.scale.set(.75,.8,.7);g.add(br);
+  const tipS=mesh(new THREE.SphereGeometry(.12,8,6),B(0xffe3d6),-.2,.22,.5);tipS.scale.set(1.4,.7,.3);g.add(tipS);return g}
 function organClone(names,center,sc){const g=new THREE.Group(),inner=new THREE.Group();
   names.forEach(k=>{const n=face.n[k];if(n){const c=n.clone();c.visible=true;c.position.set(0,0,0);inner.add(c)}});
   inner.position.copy(center).multiplyScalar(-1);g.add(inner);g.scale.setScalar(sc);return g}
@@ -412,8 +417,11 @@ mouth(){out.mouth=1;face.mouthOut=true;const rc=rnd(.3,1.8);label('嘴巴出動'
       if(t>7||recalled(rc)||sz()<to.z-R-.5){mouthRef=null;snoreBoost=0;fx.remove(disc);haz.splice(haz.indexOf(h),1);flight(m,m.position.clone(),()=>faceW(P.mouth),.8,3,()=>{fx.remove(m);out.mouth=0;face.mouthOut=false;S.teethLeft=12});return false}
       return true})})},
 tongue(){out.tongue=1;face.agape=true;const rc=rnd(.3,1.8);tip('tongue','舌頭的口水會打滑，停不下來');
-  const g=new THREE.Group(),pm=M(0xff7a9c,{roughness:.3});const body=mesh(new THREE.SphereGeometry(1,14,10),pm);body.scale.set(.55,.2,1);g.add(body);
-  const tipM=mesh(new THREE.SphereGeometry(.4,12,8),pm,0,.05,.8);tipM.scale.set(1,.5,1);g.add(tipM);fx.add(g);throwFx(P.mouth);
+  const g=new THREE.Group(),pm=M(0xff7a9c,{roughness:.3});const body=mesh(new THREE.SphereGeometry(1,14,10),pm);body.scale.set(.72,.15,1);g.add(body);
+  const tipM=mesh(new THREE.SphereGeometry(.5,12,8),pm,0,.02,.72);tipM.scale.set(1.25,.3,.9);g.add(tipM);
+  {const gm=new THREE.MeshBasicMaterial({color:C(0xd9506f)}),wm=new THREE.MeshBasicMaterial({color:0xffffff}),km=new THREE.MeshBasicMaterial({color:C(0x1a1016)});
+   const gr=mesh(new THREE.BoxGeometry(.07,.03,1.5),gm,0,.15,.05);g.add(gr);for(let i=0;i<8;i++)g.add(mesh(new THREE.SphereGeometry(.035,5,4),gm,(i%2?1:-1)*(.2+.12*(i%3)),.135,-.6+i*.17));
+   for(const s of[-1,1]){g.add(mesh(new THREE.SphereGeometry(.15,8,6),wm,s*.24,.3,.75));g.add(mesh(new THREE.SphereGeometry(.07,6,5),km,s*.24,.31,.87))}}fx.add(g);throwFx(P.mouth);
   const ln=(Math.random()*3)|0,to=new V3(LX[ln],.25,ahead(20));
   flight(g,dMouth(),()=>to,.9,3.5,()=>{let t=0,last=to.z,ph=rnd(0,6);const h={x:to.x,o:g,r:.95};haz.push(h);
     ents.push(dt=>{t+=dt;const pulse=.5+.5*Math.sin(t*6);g.position.z+=(1.2+2.6*pulse)*1.7*(1+DL()*.12)*dt;g.position.x=clamp(LX[ln]+Math.sin(t*1.1+ph)*LW,-LW,LW);h.x=g.position.x;
@@ -423,12 +431,12 @@ tongue(){out.tongue=1;face.agape=true;const rc=rnd(.3,1.8);tip('tongue','舌頭�
       if(t>8||recalled(rc)||g.position.z>sz()+4){haz.splice(haz.indexOf(h),1);flight(g,g.position.clone(),()=>faceW(P.mouth),.8,3,()=>{fx.remove(g);out.tongue=0;if(!out.teeth)face.agape=false});return false}
       return true})})},
 nose(){out.nose=1;face.noseOut=true;const rc=rnd(.3,1.8);tip('nose','鼻子在吸你，放開也會被拉過去');
-  const n=organClone(NOSE,new V3(0,-.05,.68),HS*1.6);fx.add(n);throwFx(P.nose);
+  const n=noseModel();fx.add(n);throwFx(P.nose);
   const ln=(Math.random()*3)|0,to=new V3(LX[ln],1.2,ahead(15));
   const wind=[];for(let i=0;i<12;i++){const w=mesh(new THREE.BoxGeometry(.05,.05,1.1),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));w.userData.k=Math.random();w.userData.x=rnd(-2.6,2.6);w.userData.y=rnd(.3,1.8);wind.push(w)}
   flight(n,faceW(P.nose),()=>to,.9,3,()=>{wind.forEach(w=>fx.add(w));let t=0;const h={x:to.x,o:n,r:1.0,suck:true};haz.push(h);noseRef={x:to.x,z:to.z,n:0,plug:0};
     const leave=()=>{noseRef=null;wind.forEach(w=>fx.remove(w));haz.splice(haz.indexOf(h),1);flight(n,n.position.clone(),()=>faceW(P.nose),.8,3,()=>{fx.remove(n);out.nose=0;face.noseOut=false})};
-    ents.push(dt=>{t+=dt;n.position.y=1.2+Math.sin(t*4)*.12;n.scale.setScalar(HS*1.6*(1+.08*Math.sin(t*12)));
+    ents.push(dt=>{t+=dt;n.position.y=1.2+Math.sin(t*4)*.12;n.scale.setScalar(1.15*(1+.08*Math.sin(t*12)));n.rotation.z=Math.sin(t*3)*.12;{const f=1+.35*Math.max(0,Math.sin(t*12));n.userData.nos.forEach(h=>h.scale.set(.9*f,1.15*f,.45))}
       const dz=sz()-to.z,dx=to.x-santa.x;
       wind.forEach(w=>{w.userData.k+=dt*.9;if(w.userData.k>1)w.userData.k=0;const k=w.userData.k;w.position.set(w.userData.x+(to.x-w.userData.x)*k,w.userData.y+(1.2-w.userData.y)*k,to.z+16*(1-k));w.lookAt(to)});
       if(dz>-1.2&&dz<18){const c=1-dz/18;santa.pullZ=(1.3+2.2*c)*(1+DL()*.08);santa.pullX=Math.sign(dx)*Math.min(Math.abs(dx)*3,1+4.2*c)}
@@ -636,7 +644,7 @@ const TOTAL=2813752;
   new THREE.GLTFLoader().parse(buf.buffer,'',g=>{setupFace(g.scene);snoreOn=true;S.mode='menu';$('pLoad').style.display='none';$('pMenu').classList.add('show');
     $('bestTxt').textContent=S.best?`最佳：${S.best.score} 分（${S.best.time} 秒，禮物 ${S.best.hp}%）`:'';},e=>{$('loadTxt').textContent='模型讀取失敗：'+(e&&e.message||e)})
 }catch(e){$('loadTxt').textContent='模型載入失敗，請重新整理再試。'}})();
-window.__g={get ac(){return ac},get mg(){return mg},mus,S,santa,input,haz,warn,out,face,LX,LW,LEN,reset,update,draw,laneOf,sz};
+window.__g={RAW,get ac(){return ac},get mg(){return mg},mus,S,santa,input,haz,warn,out,face,LX,LW,LEN,reset,update,draw,laneOf,sz};
 requestAnimationFrame(frame);
 }
 </script>
