@@ -162,6 +162,7 @@ const bedG=new THREE.Group();scene.add(bedG);
 const laneFx=LX.map(x=>{const m=mesh(new THREE.PlaneGeometry(LW-.1,60),new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0,depthWrite:false}),x,.03,0);m.rotation.x=-Math.PI/2;scene.add(m);return m});
 const warn=[0,0,0];
 const dzPool=[];for(let i=0;i<8;i++){const m=mesh(new THREE.RingGeometry(.78,1,22),new THREE.MeshBasicMaterial({color:0xff3b4e,transparent:true,opacity:.75,depthWrite:false}),0,.07,0);m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);dzPool.push(m)}
+const beams=[0,1].map(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xff1f3d,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false}));m.frustumCulled=false;m.visible=false;scene.add(m);return m});
 const band=mesh(new THREE.CylinderGeometry(.13,.2,1,8),M(0xe9b596));band.visible=false;scene.add(band);
 // 雪
 const SN=260,snowP=new Float32Array(SN*3);for(let i=0;i<SN;i++){snowP[i*3]=rnd(-9,9);snowP[i*3+1]=rnd(0,14);snowP[i*3+2]=rnd(-34,8)}
@@ -437,7 +438,7 @@ function startRecall(){S.phase='recall';S.pt=0;S.rt=0;label('打呼變急…快�
 function startOmen(){S.phase='omen';S.pt=0;const L=LV();S.dur=S.startle?1.2:Math.max(1.6,3.3-.32*L);S.startle=false;snoreOn=false;face.tgt=.5;sfx.omen();
   const me=laneOf(santa.x),a=Math.random()<.7?me:(Math.random()*3)|0;S.watch=[a];
   if(L>=4){let b;do{b=(Math.random()*3)|0}while(b===a);S.watch.push(b)}
-  slimes.forEach(s=>s.life=Math.min(s.life,.6));label('離開紅燈道，然後別動','warn');
+  slimes.forEach(s=>s.life=Math.min(s.life,.6));label('離開紅燈道，然後別動','warn');say(['噓！','她要醒了','快躲快躲'],1);
   tip('omen','躲開紅燈那條道，然後放開手指')}
 function startAwake(){S.phase='awake';S.pt=0;S.dur=rnd(2.1,2.9);face.tgt=1;face.gaze=S.watch.reduce((s,l)=>s+l-1,0)/S.watch.length;sfx.wake();label('醒了！不要動','red');$('alarm').style.opacity=.55}
 function startDoze(){if(S.mode==='play'){gain(200,'沒被發現');santa.hp=Math.min(100,santa.hp+6);say(TALK.safe)}S.phase='doze';S.pt=0;S.dur=1;face.tgt=0;face.gaze=0;S.watch=[];snoreOn=true;label('又睡著了');$('alarm').style.opacity=0}
@@ -551,9 +552,10 @@ function draw(dt){
   bedG.position.z=Math.round((sz()-30)/10)*10;
   for(let i=0;i<3;i++){warn[i]=Math.max(0,warn[i]-dt);const m=laneFx[i].material;m.depthWrite=false;laneFx[i].position.z=sz()-24;
     let a=0;if(S.watch.includes(i)&&S.phase==='omen'){m.color.setHex(0xff1f3d);a=Math.sin(S.pt*16)>0?.6:.15}
-    else if(S.watch.includes(i)&&(S.phase==='awake'||S.mode==='lose')){m.color.setHex(0xff1f3d);a=.62}
+    else if(S.watch.includes(i)&&(S.phase==='awake'||S.mode==='lose')){m.color.setHex(0xff0a2a);a=.8}
     else if(warn[i]>0){m.color.setHex(0xffd166);a=.3+.12*Math.sin(t*20)}
     m.opacity=a}
+  {const on=S.phase==='omen'||S.phase==='awake'||S.mode==='lose';for(let j=0;j<2;j++){const bm=beams[j],l=S.watch[j];if(!on||l===undefined){bm.visible=false;continue}bm.visible=true;const p=bm.geometry.attributes.position.array;p[0]=0;p[1]=HY+1;p[2]=bedhead.position.z+2.6;p[3]=LX[l]-LW*.48;p[4]=.12;p[5]=sz()+3;p[6]=LX[l]+LW*.48;p[7]=.12;p[8]=sz()+3;bm.geometry.attributes.position.needsUpdate=true;bm.material.opacity=S.phase==='omen'?(Math.sin(S.pt*16)>0?.2:.06):.28}}
   {let si=0;const put=(x,y,z)=>{const m=shPool[si++];m.visible=true;m.position.set(x,.045,z);m.scale.setScalar(clamp(1.3-y*.12,.4,1.3))};put(santa.x,0,sz());
    for(const c of fx.children){if(si>=22)break;if(c.position.y>.2&&c.userData.k===undefined)put(c.position.x,c.position.y,c.position.z)}for(;si<22;si++)shPool[si].visible=false}
   santa.bm.forEach((b,i)=>b.visible=i<santa.bells);$('mult').textContent='×'+S.mult.toFixed(1);sayCd-=dt;if(sayT>0){sayT-=dt;const e=$('say'),v=demon.getWorldPosition(new V3());v.y+=3;v.project(cam);e.style.left=clamp((v.x*.5+.5)*innerWidth-30,6,innerWidth*.56)+'px';e.style.top=clamp((-v.y*.5+.5)*innerHeight-30,96,innerHeight*.5)+'px';if(sayT<=0)e.style.opacity=0}
