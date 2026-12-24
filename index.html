@@ -153,6 +153,11 @@ const bedG=new THREE.Group();scene.add(bedG);
 {const q=mesh(new THREE.PlaneGeometry(LW*3,100),new THREE.MeshStandardMaterial({map:qt,roughness:.9}));q.rotation.x=-Math.PI/2;bedG.add(q);
  for(const s of[-1,1]){const t=mesh(new THREE.BoxGeometry(.5,.5,100),M(0xfff1d6),s*(LW*1.5+.25),-.2,0);bedG.add(t);
   const w=mesh(new THREE.BoxGeometry(.4,1.6,100),M(0x4a2a1c),s*(LW*1.5+.7),-.9,0);bedG.add(w)}}
+// 床邊的拐杖糖柱：經過時才有速度感
+{const cv=document.createElement('canvas');cv.width=8;cv.height=64;const x=cv.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?'#ffffff':'#d2203c';x.fillRect(0,i*8,8,8)}const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;
+ const pm=new THREE.MeshStandardMaterial({map:tx,roughness:.5}),pg=new THREE.CylinderGeometry(.15,.15,2.4,8),bg=new THREE.SphereGeometry(.24,8,8),gold=new THREE.MeshBasicMaterial({color:C(0xffd166)});
+ for(let i=0;i<10;i++)for(const s of[-1,1]){const z=-50+i*10,p=new THREE.Mesh(pg,pm);p.position.set(s*3.4,1,z);bedG.add(p);const b=new THREE.Mesh(bg,gold);b.position.set(s*3.4,2.4,z);bedG.add(b);
+  const g=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:C(s>0?0x59d98e:0xff4d6d)}));g.scale.setScalar(.6);g.position.set(s*3.3,.3,z+5);bedG.add(g)}}
 // 賽道提示光
 const laneFx=LX.map(x=>{const m=mesh(new THREE.PlaneGeometry(LW-.1,60),new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0,depthWrite:false}),x,.03,0);m.rotation.x=-Math.PI/2;scene.add(m);return m});
 const warn=[0,0,0];
@@ -543,7 +548,7 @@ function draw(dt){
    band.visible=false;if(pull>0&&pullDur>.3&&grabP&&head){const a=faceW(grabP),b=demon.hands[1].getWorldPosition(tmpA),d=tmpB.subVectors(b,a),len=d.length();if(len>.15){band.visible=true;band.position.copy(a).addScaledVector(d,.5);band.scale.set(1,len,1);band.quaternion.setFromUnitVectors(UP,d.normalize())}}}
   bulbs.forEach((b,i)=>b.scale.setScalar(.8+.4*(Math.sin(t*3+i*1.7)>0)));
   // 床、賽道光
-  bedG.position.z=Math.round((sz()-30)/5)*5;
+  bedG.position.z=Math.round((sz()-30)/10)*10;
   for(let i=0;i<3;i++){warn[i]=Math.max(0,warn[i]-dt);const m=laneFx[i].material;m.depthWrite=false;laneFx[i].position.z=sz()-24;
     let a=0;if(S.watch.includes(i)&&S.phase==='omen'){m.color.setHex(0xff1f3d);a=Math.sin(S.pt*16)>0?.6:.15}
     else if(S.watch.includes(i)&&(S.phase==='awake'||S.mode==='lose')){m.color.setHex(0xff1f3d);a=.62}
@@ -573,12 +578,14 @@ function draw(dt){
   renderer.render(scene,cam);
 }
 let lastT=0;
+let slowN=0,lowQ=false;
 function frame(now){const dt=Math.min(.05,(now-lastT)/1000||0);lastT=now;
+  if(!lowQ&&S.mode==='play'){slowN=dt>.04?slowN+1:Math.max(0,slowN-1);if(slowN>45){lowQ=true;renderer.setPixelRatio(1);resize()}}
   if(S.mode==='play')update(dt);else{for(let i=0;i<ents.length&&S.mode==='win';i++)if(!ents[i](dt)){ents.splice(i,1);i--}}
   draw(dt);requestAnimationFrame(frame)}
 
 /* ---------- 尺寸與輸入 ---------- */
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(w,h,false);
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setPixelRatio(lowQ?1:Math.min(devicePixelRatio||1,2));renderer.setSize(w,h,false);
   cam.aspect=w/h;cam.fov=clamp(2*Math.atan(.345/cam.aspect)*180/Math.PI,48,78);cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 const laneAt=e=>{const r=stage.getBoundingClientRect();return clamp(Math.floor((e.clientX-r.left)/r.width*3),0,2)};
