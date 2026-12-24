@@ -95,7 +95,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div id="lanes"><b>左</b><b>中</b><b>右</b></div>
     <button id="mute" type="button">聲音</button>
   </div>
-  <div class="panel" id="pLoad"><div><p style="font-weight:900;font-size:22px">平安夜別吵醒她</p><div id="bar"><i id="bari"></i></div><p id="loadTxt">載入中</p></div></div>
+  <div class="panel" id="pLoad"><div><p style="font-weight:900;font-size:22px">平安夜別吵醒她</p><div id="bar"><i id="bari"></i></div><p id="loadTxt">載入中</p><button class="go" id="bRetry" type="button" style="display:none" onclick="location.reload()">重新載入</button></div></div>
   <div class="panel" id="pMenu"><div>
     <h1><span>平安夜特別篇</span>別吵醒她</h1>
     <p>你是聖誕老人。從床尾跑到床頭，把禮物放在她身邊。</p>
@@ -125,7 +125,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <script>
 {
 const $=id=>document.getElementById(id);
-if(!window.THREE){$('loadTxt').textContent='3D 元件載入失敗，請重新整理再試。';throw new Error('no three')}
+if(!window.THREE){$('loadTxt').textContent='3D 元件載入失敗，可能是網路不穩。';$('bRetry').style.display='block';throw new Error('no three')}
 const V3=THREE.Vector3;
 const C=h=>new THREE.Color(h).convertSRGBToLinear();
 const M=(h,o)=>new THREE.MeshStandardMaterial(Object.assign({color:C(h),roughness:.75,metalness:0},o||{}));
@@ -658,7 +658,7 @@ const TOTAL=2813752;
   const buf=new Uint8Array(got);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length}
   new THREE.GLTFLoader().parse(buf.buffer,'',g=>{setupFace(g.scene);snoreOn=true;S.mode='menu';$('pLoad').style.display='none';$('pMenu').classList.add('show');
     $('bestTxt').textContent=S.best?`最佳：${S.best.score} 分（${S.best.time} 秒，禮物 ${S.best.hp}%）`:'';},e=>{$('loadTxt').textContent='模型讀取失敗：'+(e&&e.message||e)})
-}catch(e){$('loadTxt').textContent='模型載入失敗，請重新整理再試。'}})();
+}catch(e){$('loadTxt').textContent='模型載入失敗，可能是網路不穩。';$('bRetry').style.display='block'}})();
 window.__g={RAW,renderer,scene,get ac(){return ac},get mg(){return mg},mus,S,santa,input,haz,warn,out,face,LX,LW,LEN,reset,update,draw,laneOf,sz};
 requestAnimationFrame(frame);
 }
