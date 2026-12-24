@@ -32,6 +32,7 @@ canvas{display:block;width:100%;height:100%}
 #rvI b{position:absolute;left:10px;top:74px;font:900 13px 'Noto Sans TC',sans-serif;color:#ffd166;text-shadow:0 2px 0 #000a;letter-spacing:1px}
 #rvI em{position:absolute;left:50%;top:236px;transform:translateX(-50%);font:900 15px 'Noto Sans TC',sans-serif;font-style:normal;color:#fff;background:#e0263f;padding:7px 14px;border-radius:12px;white-space:nowrap;box-shadow:0 3px 0 #0008;animation:rvp .5s infinite alternate}
 #rvI em.w{background:#b8791a;font-size:13px;animation:none}
+#rvI em.f{background:#c2273c;top:270px}
 @keyframes rvp{to{transform:translateX(-50%) scale(1.08)}}
 #rvI i{position:absolute;transform:translateX(-50%);font:900 12px 'Noto Sans TC',sans-serif;font-style:normal;color:#fff;padding:3px 8px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 0 #0006;pointer-events:none}
 #pbar{position:absolute;left:50%;top:92px;width:150px;height:6px;margin-left:-75px;border-radius:3px;background:#0008;overflow:hidden;opacity:0;transition:opacity .15s}
@@ -306,27 +307,27 @@ const subLines=new THREE.Group();{const m=new THREE.MeshBasicMaterial({color:0xf
 // 同行：別的聖誕老人。從後面追上來卡位，可以擠他、甩掉他，或讓器官、雪人、雪橇、她的目光解決他。
 const RCOL=[0x2b6fd2,0x2f9e5a,0x8a4fd2,0x1fa3a3],BW=.5,BL=.95;
 // 通緝：你親手幹掉的同行越多，星數越高；同行變多、來得更快、血更厚，幹掉一個的獎金也更高。
-const WANT={cnt:h=>Math.min(4,(TIER()>=3?2:1)+Math.ceil(h/2)),hp:h=>2+((h/3)|0),delay:h=>Math.max(.3,1-.15*h),pay:h=>(TIER()>=3?900:600)*(1+.4*h),noise:1.5};
+const WANT={cnt:h=>Math.min(4,(TIER()>=3?2:1)+Math.ceil(h/2)),hp:h=>2+((h/3)|0),delay:h=>Math.max(.3,1-.15*h),pay:h=>(TIER()>=3?900:600)*(1+.4*h),cool:()=>TIER()>=3?22:18,wind:h=>Math.max(.6,1-.08*h),seek:h=>.3+.1*h,noise:1.5};
 function bounty(n,txt){S.cnt[txt]=(S.cnt[txt]||0)+1;S.score+=n;gainN=n;const e=$('gain');e.textContent=txt+' +'+n;gainT=1.2}
 const pipGeo=new THREE.SphereGeometry(.09,6,5),pipMat=new THREE.MeshBasicMaterial({color:0xff3b4e});
-function hurt(r,n,why,force){if(r.out>0||(r.inv>0&&!force))return;r.hp-=n;r.inv=.8;if(r.hp<=0)return knockOut(r,why);r.daze=1.4;word('暈～',new V3(r.x,2.5,-r.p),26);if(Math.abs(r.p-santa.p)<12){sfx.honk();tip('daze','同行被打暈了！趁現在並排撞他')}}
+function hurt(r,n,why,force){if(r.out>0||((r.inv>0||r.daze>0)&&!force))return;r.hp-=n;r.inv=.8;if(r.hp<=0)return knockOut(r,why);r.daze=1.4;word('暈～',new V3(r.x,2.5,-r.p),26);if(Math.abs(r.p-santa.p)<12){sfx.honk();tip('daze','同行被打暈了！趁現在並排撞他')}}
 function rivalModel(c){const g=new THREE.Group(),col=M(c),wh=M(0xffffff),bk=M(0x1c1c22);
   g.add(mesh(new THREE.CylinderGeometry(.36,.5,.85,12),col,0,.85,0));g.add(mesh(new THREE.CylinderGeometry(.51,.51,.14,12),bk,0,.72,0));g.add(mesh(new THREE.CylinderGeometry(.53,.53,.12,12),wh,0,.44,0));
   g.add(mesh(new THREE.SphereGeometry(.28,12,10),M(0xf2c3a5),0,1.5,0));const b=mesh(new THREE.SphereGeometry(.26,10,8),wh,0,1.38,-.14);b.scale.set(1,1,.7);g.add(b);
   {const br=mesh(new THREE.TorusGeometry(.27,.08,6,14),wh,0,1.66,0);br.rotation.x=Math.PI/2;g.add(br)}const h=mesh(new THREE.ConeGeometry(.27,.62,10),col,0,1.98,.06);h.rotation.x=.35;g.add(h);g.add(mesh(new THREE.SphereGeometry(.11,8,8),wh,0,2.24,.2));
   g.add(mesh(new THREE.BoxGeometry(.4,.4,.4),M(0xffd166),0,2.5,0));for(const s of[-1,1])g.add(mesh(new THREE.CylinderGeometry(.11,.11,.5,8),bk,s*.2,.2,0));g.scale.setScalar(.78);return g}
-function spawnRival(i){const r={i,hp:WANT.hp(S.heat),daze:0,inv:0,g:rivalModel(RCOL[i%4]),p:Math.max(0,santa.p-9),ln:(Math.random()*3)|0,sub:((Math.random()*3)|0)-1,out:0,react:0,dodge:0,pd:-9,pdx:9,near:0,obey:true,stopAt:.3,v:0};
+function spawnRival(i){const r={i,hp:WANT.hp(S.heat),hpM:WANT.hp(S.heat),daze:0,inv:0,g:rivalModel(RCOL[i%4]),p:Math.max(0,santa.p-9),ln:(Math.random()*3)|0,sub:((Math.random()*3)|0)-1,out:0,react:0,dodge:0,pd:-9,pdx:9,near:0,obey:true,stopAt:.3,v:0};
   r.x=cellX(r.ln,r.sub);fx.add(r.g);rivals.push(r);toast('同行從後面追上來了！');tip('rival','同行會卡位：換身位超車，或側撞把他擠開');for(let k=0;k<4;k++)if(!smp('glock',.4,{dl:k*.09,rate:semi(k*3)}))tone(1500+k*200,.08,'sine',.08,0,k*.09);return r}
-function knockOut(r,why){if(r.out>0)return;const mine=why==='shove'||why==='kick'||r.shoved>0,h0=S.heat;r.out=(TIER()>=3?rnd(7,11):rnd(10,16))*WANT.delay(S.heat);
-  if(mine){S.kills++;bounty(WANT.pay(h0)+(why==='shove'?200:0),why==='shove'?'把同行擠下床':why==='kick'?'補刀':'借刀殺人');if(S.heat<5){S.heat++;tip('want','通緝升級：同行變多、血變厚、獎金變高');toast('通緝 '+'★'.repeat(S.heat)+'：更多同行盯上你了');for(let k=0;k<4;k++)if(!smp('wah',.4,{dl:k*.16,rate:semi(k%2?7:12),dur:.15}))tone(k%2?660:880,.14,'square',.06,0,k*.16)}}const seen=Math.abs(r.p-santa.p)<18,g=r.g,from=new V3(r.x,.3,-r.p),sd=r.x>=0?1:-1;
-  if(seen){word({organ:'同行出局！',snow:'同行被壓扁！',sleigh:'同行被創飛！',caught:'同行被抓包！',shove:'擠下床！',kick:'補刀！'}[why],new V3(r.x,2.6,-r.p),34);if(!mine)gain(why==='caught'?150:100,why==='caught'?'同行被抓包':'同行出局');sfx.boing();buzz(30)}
+function knockOut(r,why){if(r.out>0)return;const mine=why==='shove'||why==='kick',h0=S.heat;S.deaths++;S.calmT=0;S.dc[why]=(S.dc[why]||0)+1;r.out=(TIER()>=3?rnd(7,11):rnd(10,16))*WANT.delay(S.heat);
+  if(mine){S.kills++;bounty(WANT.pay(h0)+(why==='shove'?200:0),why==='shove'?'把同行擠下床':'補刀')}{if(S.heat<5){S.heat++;tip('want','通緝升級：同行變多、血變厚、獎金變高');toast((mine?'':'同行出局，算你的！')+'通緝 '+'★'.repeat(S.heat));for(let k=0;k<4;k++)if(!smp('wah',.4,{dl:k*.16,rate:semi(k%2?7:12),dur:.15}))tone(k%2?660:880,.14,'square',.06,0,k*.16)}}const seen=Math.abs(r.p-santa.p)<18,g=r.g,from=new V3(r.x,.3,-r.p),sd=r.x>=0?1:-1;
+  if(seen){word({organ:'同行出局！',snow:'同行被壓扁！',sleigh:'同行被創飛！',caught:'同行被抓包！',shove:'擠下床！',kick:'補刀！',brawl:'被同行害死！'}[why],new V3(r.x,2.6,-r.p),34);sfx.boing();buzz(30)}
   let sp=0;ents.push(dt=>{sp+=dt;g.rotation.z+=dt*14;return sp<.8&&g.parent});flight(g,from,()=>new V3(sd*11,-2,-r.p+4),.8,5,()=>{fx.remove(g);r.g=null})}
 function rivalStep(r,dt){
   if(r.out>0){r.out-=dt;if(r.out<=0){rivals.splice(rivals.indexOf(r),1);S.rvN--}return}
-  const hard=TIER()>=3,d=r.p-santa.p,rz=-r.p;let v=hard?2.85:2.7;
-  if(d<-9)r.chase=1;else if(d>-2.5)r.chase=0;if(r.chase)v=4.9;else if(d>12)v=2.1;if(r.p>LEN-20){v=Math.min(v,1.5);if(d>0&&!(S.rvW>0)){S.rvW=6;toast('同行快到床頭了！快超過他')}}                      // 快到床頭會躡手躡腳                      // 落後會追、領先太多會放慢
+  const hard=TIER()>=3,d=r.p-santa.p,rz=-r.p;let v=hard?2.8:2.6;
+  if(d<-9)r.chase=1;else if(d>-2.5)r.chase=0;if(r.chase)v=4.9;else if(d>12)v=2.1;if(r.p>LEN-20){v=Math.min(v,1.35);if(d>0&&!(S.rvW>0)){S.rvW=6;toast('同行快到床頭了！快超過他')}}                      // 快到床頭會躡手躡腳                      // 落後會追、領先太多會放慢
   if(S.noise>55&&!r.chase)v=Math.min(v,1.4);                      // 快吵醒她時，同行也不敢跑
-  r.dodge-=dt;r.react-=dt;r.shoved=Math.max(0,(r.shoved||0)-dt);r.inv=Math.max(0,r.inv-dt);if(r.daze>0){r.daze-=dt;v=0;r.react=.3;r.dodge=.3}
+  r.dodge-=dt;r.react-=dt;r.shoved=Math.max(0,(r.shoved||0)-dt);r.inv=Math.max(0,r.inv-dt);if(r.hp<r.hpM){r.heal=(r.heal||0)+dt;if(r.heal>12){r.heal=0;r.hp++}}r.calm=Math.max(0,(r.calm||0)-dt);r.fight=Math.max(0,(r.fight||0)-dt);if(r.daze>0){r.daze-=dt;v=0;r.react=.3;r.dodge=.3}
   if(S.phase==='omen'&&r.obey){if(S.watch.includes(r.ln)&&r.react<=0){r.ln=[0,1,2].find(l=>!S.watch.includes(l));r.sub=r.i%3-1;if(r.ln===input.lane&&r.sub===input.sub)r.sub=r.sub<1?r.sub+1:0}if(S.pt>S.dur-r.stopAt)v=0}
   if(S.phase==='awake'){if(r.obey)v=0;if(S.pt>.35&&(v>0||S.watch.includes(laneOf(r.x))))return knockOut(r,'caught')}
   // 閃器官與雪人（不一定閃得掉）
@@ -334,8 +335,11 @@ function rivalStep(r,dt){
     let threat=false;for(const h of haz){if(h.slow||h.suck)continue;const hz=h.o.position.z;if(hz<rz+1&&hz>rz-6&&Math.abs(h.x-r.x)<Math.max(.75,h.r||0))threat=true}
     for(const o of snows)if(Math.hypot(o.x-r.x,o.z-(rz-v*(o.T-o.t)))<o.R+.3)threat=true;
     for(const o of sleds)if(!o.done&&o.z<rz&&rz-o.z<v*(o.T-o.t)+1.6&&rz-o.z>.6&&r.dodge<=0){if(Math.random()<(hard?.75:.6))r.wait=o.T-o.t+.7;r.dodge=2.5}
+    r.thr=threat;
     if(threat&&r.dodge<=0){r.dodge=1.3;if(Math.random()<(hard?.8:.7)){let l;do{l=(Math.random()*3)|0}while(l===r.ln);r.ln=l;r.sub=0;r.react=.9}}
     else if(r.react<=0&&!threat){r.react=hard?.3:.5;                  // 卡位／超車
+      const foe=!(r.calm>0)&&Math.random()<WANT.seek(S.heat)&&rivals.find(o=>o!==r&&!(o.out>0)&&!(o.calm>0)&&Math.abs(o.p-r.p)<4&&Math.abs(o.p-santa.p)<12);
+      if(foe){const q=clamp(foe.ln*3+foe.sub+1+(r.x<foe.x?-1:1),0,8);r.ln=(q/3)|0;r.sub=q%3-1;r.react=.8}else
       if(d>0&&d<5){if(Math.random()<.7){r.ln=input.lane;r.sub=subOn()?input.sub:0;r.react=hard?.8:1.2}}
       else if(Math.abs(d)<1.2&&Math.abs(r.x-santa.x)>=BW&&Math.random()<Math.min(.6,.12*S.heat)){r.ln=input.lane;r.sub=subOn()?input.sub:0}
       else if(d<=0&&d>-4&&Math.abs(r.x-santa.x)<BW+.1){const q=clamp(r.ln*3+r.sub+1+(r.x<=santa.x&&r.ln*3+r.sub>-1?-1:1),0,8),q2=q===input.lane*3+input.sub+1?clamp(q+2,0,8):q;r.ln=(q2/3)|0;r.sub=q2%3-1}}}
@@ -349,7 +353,7 @@ function rivalStep(r,dt){
   if(santa.stun<=0&&Math.abs(dx)<BW&&Math.abs(d2)<1.3){
     if(Math.abs(d2)<1.3&&Math.abs(dx)<1.4)tip('shove','並排時往同行那邊撞，可以把他擠開');
     if(Math.abs(r.pdx)>=BW&&Math.abs(r.pd)<1.3){const mine=Math.sign(tx()-santa.x)===Math.sign(dx)&&Math.abs(tx()-santa.x)>.15,sd=dx>=0?1:-1;
-      if(mine){if(r.daze>0){hurt(r,1,'kick',1);if(r.out>0)return}const q=r.ln*3+r.sub+1+sd;if(q<0||q>8)return knockOut(r,'shove');r.ln=(q/3)|0;r.sub=q%3-1;r.x+=sd*.3;r.react=.9;r.dodge=.9;r.shoved=1.5;buzz(22);word('擠！',new V3(r.x,2.3,rz),30);sfx.pop()}
+      if(mine){if(r.daze>0){hurt(r,1,'kick',1);if(r.out>0)return}const q0=r.ln*3+r.sub+1+sd;if((q0<0||q0>8)&&r.daze>0)return knockOut(r,'shove');const q=clamp(q0,0,8);r.ln=(q/3)|0;r.sub=q%3-1;r.x+=sd*.3;r.react=.9;r.dodge=.9;r.shoved=1.5;r.inv=Math.max(r.inv,.9);if(r.fight>0)peace(r);else if(r.thr){r.thr=0;S.calmT+=3;gain(150,'救了同行')}buzz(22);word('擠！',new V3(r.x,2.3,rz),30);sfx.pop()}
       else if(S.phase==='omen'||S.phase==='awake'){const q=clamp(r.ln*3+r.sub+1+sd,0,8);r.ln=(q/3)|0;r.sub=q%3-1;r.x+=sd*.35}
       else{const q=input.lane*3+input.sub+1-sd;if(q>=0&&q<=8){input.lane=(q/3)|0;input.sub=q%3-1;santa.shove=.4;santa.x-=sd*.3}else{r.x+=sd*.4;r.react=.6}buzz([18,30,18]);word('被擠！',new V3(santa.x,2.3,sz()),30);sfx.pop()}}
     else if(Math.abs(d2)>=BL);else if(d2>=BL*.5){if(santa.v>r.v){santa.p=r.p-BL;santa.blocked=.25;if(!(S.bz>0)){S.bz=.35;buzz(10);if(Math.random()<.4)word('卡！',new V3(r.x,2.3,rz),26)}}}
@@ -358,18 +362,35 @@ function rivalStep(r,dt){
   // 超車、甩掉、被甩開
   if(r.pd>0&&r.pd<3)r.near=1;if(r.near===1&&r.pd<-1.2){r.near=2;gain(100,'超車')}if(r.near===2&&r.pd<-6){r.near=0;gain(150,'甩掉同行')}if(r.pd>3)r.near=Math.min(r.near,1);
   if(r.p>=LEN-2){r.p=LEN-2;r.del=(r.del||0)+dt;if(!r.delT){r.delT=1;toast('同行在放禮物了！快衝');sfx.omen()}if(r.del>4)return lose('rival')}}
+function peace(r){let n=0;for(const o of rivals)if(!(o.out>0)&&Math.abs(o.p-santa.p)<12){o.calm=8;o.fight=0;n++}S.bw={};S.calmT+=6;gain(200,'勸架');word('別吵了！',new V3(r.x,2.7,-r.p),30)}
+// 同行內鬥：兩個同行靠在一起會互相推擠，只在畫面內發生。玩家站中間或撞開其中一個就能勸架。
+function brawls(dt){const live=S.phase==='dream'||S.phase==='recall',rs=rivals.filter(r=>!(r.out>0));
+  for(let i=0;i<rs.length;i++)for(let j=i+1;j<rs.length;j++){const a=rs[i],b=rs[j],k=a.i+'-'+b.i;
+    const near=Math.abs(a.p-b.p)<1.6&&Math.abs(a.x-b.x)<1.25,vis=[a,b].every(r=>{const d=r.p-santa.p;return d>-6&&d<12}),
+      mid=Math.abs(santa.p-(a.p+b.p)/2)<1.2&&(santa.x-a.x)*(santa.x-b.x)<0;
+    if(!(live&&near&&vis&&!mid&&!(a.calm>0)&&!(b.calm>0)&&!(a.daze>0&&b.daze>0))){S.bw[k]=0;continue}
+    if(!S.bw[k]){word('💢',new V3((a.x+b.x)/2,2.9,-(a.p+b.p)/2),34);tip('brawl','同行在內鬥！撞開其中一個，或站到他們中間')}
+    S.bw[k]=(S.bw[k]||0)+dt;a.fight=b.fight=.25;S.bwW=(S.bwW||0)-dt;if(S.bwW<=0){S.bwW=.4;word('💢',new V3((a.x+b.x)/2+rnd(-.3,.3),2.9,-(a.p+b.p)/2),30)}
+    if(S.bw[k]<WANT.wind(S.heat))continue;S.bw[k]=.01;
+    const v=a.daze>0?a:b.daze>0?b:Math.random()<.5?a:b,g=v===a?b:a,sd=v.x>g.x?1:v.x<g.x?-1:(Math.random()<.5?1:-1);
+    word('推！',new V3(v.x,2.4,-v.p),28);sfx.pop();if(v.inv>0)continue;
+    if(v.daze>0){hurt(v,1,'brawl',1);if(v.out>0)continue}
+    const q=v.ln*3+v.sub+1+sd;if(q<0||q>8){knockOut(v,'brawl');continue}v.ln=(q/3)|0;v.sub=q%3-1;v.react=.9;v.dodge=.9}}
 function rivalsUpdate(dt){if(S.night<2||S.intro>0)return;S.bz=Math.max(0,(S.bz||0)-dt);S.rvW=Math.max(0,(S.rvW||0)-dt);santa.blocked=Math.max(0,(santa.blocked||0)-dt);
   const want=WANT.cnt(S.heat),gate=TIER()>=3?[12,45]:[LEN*.45];S.rvCd=Math.max(0,(S.rvCd||0)-dt);
   if(S.rvN<want&&S.rvCd<=0&&santa.p>gate[Math.min(S.rvN,gate.length-1)]&&LEN-santa.p>30&&S.phase!=='omen'&&S.phase!=='awake'){spawnRival(S.rvSeq++);S.rvN++;S.rvCd=1.5}
   for(const r of rivals.slice())if(S.mode==='play')rivalStep(r,dt);
+  if(S.mode==='play')brawls(dt);
+  if(S.heat>0&&(S.phase==='dream'||S.phase==='recall')){S.calmT+=dt;if(S.calmT>=WANT.cool()){S.calmT=0;S.heat--;toast('風頭過了：通緝降一顆星')}}
   const far=rivals.some(r=>!(r.out>0)&&r.p-santa.p>20);
   if(far){S.score=Math.max(S.carry,S.score-45*dt);if(!(S.far>0)){toast('同行跑到看不見了，分數流失中');S.far=4}}S.far=Math.max(0,(S.far||0)-dt)}
-function drawRivals(dt,t){const e=$('rvI');let h='';
-  for(const r of rivals){if(!r.g)continue;if(!(r.out>0)){r.g.position.set(r.x,r.v>.1?Math.abs(Math.sin(t*14+r.i))*.1:0,-r.p);r.g.rotation.z=(cellX(r.ln,r.sub)-r.x)*-.25;r.g.rotation.y=r.daze>0?t*11:0;{const hide=r.p<santa.p+.4&&Math.abs(r.x-santa.x)<1.3?.28:1;if(r.op!==hide){r.op=hide;r.g.traverse(o=>{if(o.material&&o.material!==pipMat){o.material.transparent=hide<1;o.material.opacity=hide;o.material.depthWrite=hide>=1}})}}if(r.hpS!==r.hp){r.hpS=r.hp;if(r.pips)r.g.remove(r.pips);r.pips=new THREE.Group();for(let k=0;k<r.hp;k++)r.pips.add(mesh(pipGeo,pipMat,(k-(r.hp-1)/2)*.24,3.05,0));r.g.add(r.pips)}}
+const fightRing=mesh(new THREE.RingGeometry(.75,1.05,30),new THREE.MeshBasicMaterial({color:0xff3b4e,transparent:true,opacity:.9,depthWrite:false}),0,.11,0);fightRing.rotation.x=-Math.PI/2;fightRing.visible=false;scene.add(fightRing);
+function drawRivals(dt,t){const e=$('rvI');let h='';{const f=rivals.filter(r=>r.fight>0&&!(r.out>0));fightRing.visible=f.length>1&&S.mode==='play';if(fightRing.visible){fightRing.position.set((f[0].x+f[1].x)/2,.11,-(f[0].p+f[1].p)/2);fightRing.scale.setScalar(1+.18*Math.sin(t*14));if(!rivals.some(r=>r.del>0))h+='<em class="w f">💢 同行內鬥中！撞開一個，或站到中間</em>'}}
+  for(const r of rivals){if(!r.g)continue;if(!(r.out>0)){r.g.position.set(r.x+(r.fight>0?Math.sin(t*42+r.i)*.07:0),r.v>.1?Math.abs(Math.sin(t*14+r.i))*.1:0,-r.p);r.g.rotation.z=(cellX(r.ln,r.sub)-r.x)*-.25;r.g.rotation.y=r.daze>0?t*11:0;{const hide=r.p<santa.p+.4&&Math.abs(r.x-santa.x)<1.3?.28:1;if(r.op!==hide){r.op=hide;r.g.traverse(o=>{if(o.material&&o.material!==pipMat){o.material.transparent=hide<1;o.material.opacity=hide;o.material.depthWrite=hide>=1}})}}if(r.hpS!==r.hp){r.hpS=r.hp;if(r.pips)r.g.remove(r.pips);r.pips=new THREE.Group();for(let k=0;k<r.hp;k++)r.pips.add(mesh(pipGeo,pipMat,(k-(r.hp-1)/2)*.24,3.05,0));r.g.add(r.pips)}}
     const d=r.p-santa.p;if(!(r.out>0)&&S.mode==='play'&&r.del>0){const left=Math.max(0,4-r.del);h+=`<em>同行放禮物中 ${left.toFixed(1)} 秒　快衝到床頭！</em>`;if(Math.ceil(left)!==r.beep){r.beep=Math.ceil(left);sfx.tick();buzz(40)}}
     else if(!(r.out>0)&&S.mode==='play'&&d>0&&r.p>LEN-20)h+=`<em class="w">▲ 同行快到床頭了（領先你 ${Math.round(d)}m）</em>`;
     else if(!(r.out>0)&&S.mode==='play'&&(d<-5||d>20))h+=`<i style="left:${clamp(50+r.x/LW*26,8,92)}%;${d>0?'top:118px':'bottom:34px'};background:#${RCOL[r.i%2].toString(16)}">${d>0?'▲':'▼'} 同行 ${Math.abs(Math.round(d))}m</i>`}
-  if(S.heat>0&&S.mode==='play')h+=`<b>通緝 ${'★'.repeat(S.heat)}${'☆'.repeat(5-S.heat)}</b>`;
+  if(S.heat>0&&S.mode==='play')h+=`<b>通緝 ${'★'.repeat(S.heat)}${'☆'.repeat(5-S.heat)}　${Math.ceil(WANT.cool()-S.calmT)} 秒後降一星</b>`;
   if(e._h!==h){e._h=h;e.innerHTML=h}}
 // 雪橇橫切：先出橫向警告帶，再像火車一樣掃過去。衝過去，或停在線前等它過。
 function sleighRun(){const T=1.7,dir=Math.random()<.5?1:-1,z=sz()-Math.max(santa.own,2.6)*T*rnd(.8,1.15),W=LW*3+1.4;
@@ -496,7 +517,7 @@ face.ag=0;face.eyeOut=[false,false];
 const LV=()=>clamp(1+Math.floor(santa.p/LEN*5),1,5);
 const GT=()=>[1,1.2,1.6][Math.min(S.night,3)-1],TIER=()=>Math.min(S.night,3),TN=()=>S.night>3?'困難・第 '+(S.night-2)+' 輪':['新手','普通','困難'][TIER()-1],DM=()=>[1,1.25,1.15][TIER()-1];
 let unlocked=1;try{unlocked=clamp(+localStorage.getItem('xmas-sneak-tier')||1,1,3)}catch(e){}
-const DL=()=>Math.min(6+S.night,LV()-1+(S.night-1)*1.4+(S.mult-1)*.5);
+const DL=()=>Math.min(6+S.night,LV()-1+(S.night-1)*1.4+(S.mult-1)*.5+S.heat*.3);
 const outN=()=>['eyes','teeth','mouth','tongue','nose'].filter(k=>out[k]>0).length;
 const recalled=rc=>(S.phase==='recall'||S.phase==='omen')&&S.rt>rc;
 let shake=0,clock=0;
@@ -521,8 +542,9 @@ const CARD={teeth:['🦷','牙齒子彈','夢魔會拔她的牙吐過來。看�
   noise:['🔊','吵醒值','跑太快會吵到她。吵醒值滿了她會被驚醒，倍率歸零。快滿的時候放開手指，讓它降下來。'],
   snow:['⛄','雪人炮彈','地上出現白圈紅底，就是雪人要砸下來。被壓到會定住半秒、倍率歸零、掉一顆鈴鐺。快離開圈圈。'],
   rival:['🎅','同行來了','別的聖誕老人會擋在你正前方。往旁邊移一個身位就能超車。並排的時候往他那邊撞，可以把他擠開。他先到床頭放完禮物，你就輸了。'],
-  daze:['💫','趁他暈，補刀','同行被打到會轉圈暈住。這時候靠到他旁邊，往他那邊撞，就能幹掉他，有獎金。但每幹掉一個，通緝會升一顆星。'],
-  want:['⭐','通緝','你被同行盯上了。星越多：同行越多、來得越快、血越厚、還會主動撞你。幹掉一個的獎金也越高。要不要繼續殺，你自己決定。'],
+  daze:['💫','同行暈了','同行被打到會轉圈暈住。這時候往他那邊撞就是補刀，有獎金，但通緝會升一顆星。不撞他的話，別的同行可能會來推他。'],
+  brawl:['💢','同行內鬥','同行靠在一起會互相推擠。不管誰害死誰，帳都算在你頭上，通緝會升星。從旁邊撞開其中一個，或站到他們中間，就能勸架。'],
+  want:['⭐','通緝','同行出局了。不管他怎麼死的，都算你的。星越多：同行越多、來得越快、血越厚、更愛內鬥。一段時間沒人出局，會自動降一顆星。把同行從危險裡撞開可以救他。'],
   crowd:['📢','人多更吵','附近的聖誕老人越多，吵醒值降得越慢。甩掉他們，或讓他們出局。'],
   sleigh:['🛷','雪橇橫切','地上出現橫向的黃色警告帶，就是雪橇要橫著衝過來。趁它還沒到衝過去，或停在警告帶前面等它過。']};
 let help={off:0,seen:{}};try{const h=JSON.parse(localStorage.getItem('xmas-sneak-help'));if(h&&h.seen)help=h}catch(e){}
@@ -648,7 +670,7 @@ function startDream(){S.phase='dream';S.pt=0;S.round++;const L=LV();let q;
     if(a.includes('mouth')){a=a.filter(k=>k!=='mouth');a.push('mouth')}q=a.map((k,i)=>[.6+i*gap,k])}
   S.queue=q;if(LEN-santa.p>9)ATK.teeth();S.holdAfter=[7.5,6.5,5.5,4.8,4.2][L-1];S.last=0;S.toothless=false;snoreOn=true;label('熟睡中 · 打呼規律')}
 function startRecall(){S.phase='recall';S.pt=0;S.rt=0;label('打呼變急…快醒了','warn');tip('recall','打呼變急＝她快醒了')}
-function startOmen(){rivals.forEach(r=>{r.obey=Math.random()<(TIER()>=3?.8:.65);r.stopAt=rnd(.1,.5)});S.phase='omen';S.pt=0;const L=LV();S.dur=S.startle?1.2:Math.max(1.6,3.3-.32*L);S.startle=false;snoreOn=false;face.tgt=.5;sfx.omen();
+function startOmen(){rivals.forEach(r=>{r.obey=true;r.stopAt=rnd(.1,.5)});S.phase='omen';S.pt=0;const L=LV();S.dur=S.startle?1.2:Math.max(1.6,3.3-.32*L);S.startle=false;snoreOn=false;face.tgt=.5;sfx.omen();
   const me=laneOf(santa.x),a=Math.random()<.7?me:(Math.random()*3)|0;S.watch=[a];
   if(L>=4){let b;do{b=(Math.random()*3)|0}while(b===a);S.watch.push(b)}
   slimes.forEach(s=>s.life=Math.min(s.life,.6));label('離開紅燈道，然後別動','warn');say(['噓！','她要醒了','快躲快躲'],1);
@@ -668,7 +690,7 @@ function win(){S.mode='win';snoreOn=false;buzz([30,40,30,40,90]);for(let i=0;i<4
   setTimeout(()=>endPanel(true,nb?'new':''),2600)}
 function endPanel(ok,why){const first=ok&&TIER()===1&&unlocked<2;if(ok&&unlocked<Math.min(3,TIER()+1)){unlocked=Math.min(3,TIER()+1);try{localStorage.setItem('xmas-sneak-tier',unlocked)}catch(e){}}$('alarm').style.opacity=0;$('eRank').textContent=ok?['D','C','B','A','S','SS'][S.tier]:'';{const m=[];if(ok){if(!S.hits)m.push('無傷');if(!S.startles)m.push('沒吵醒她');if(S.time<120)m.push('兩分鐘內');if(santa.bells>=3)m.push('叮噹滿身')}$('eMed').textContent=m.length?'徽章：'+m.join('、'):''}$('pEnd').classList.add('show');
   $('eTitle').textContent=first?'恭喜出新手村！':ok?'大橘大利，今晚吃橘':why==='gift'?'禮物碎光了':why==='rival'?'被同行搶先了':'她看見你了';
-  $('eStat').textContent=`驚險閃過 ${S.cnt['驚險閃過']||0} 次 · 躲過睜眼 ${S.cnt['沒被發現']||0} 次 · 極限煞車 ${S.cnt['極限煞車']||0} 次 · 最高倍率 ×${S.maxMult.toFixed(1)} · 被打中 ${S.hits} 次`+(S.night>1?` · 幹掉同行 ${S.kills} 個（通緝 ${'★'.repeat(S.heat)||'無'}）`:'');
+  $('eStat').textContent=`驚險閃過 ${S.cnt['驚險閃過']||0} 次 · 躲過睜眼 ${S.cnt['沒被發現']||0} 次 · 極限煞車 ${S.cnt['極限煞車']||0} 次 · 最高倍率 ×${S.maxMult.toFixed(1)} · 被打中 ${S.hits} 次`+(S.night>1?` · 同行出局 ${S.deaths} 個（你幹掉 ${S.kills}）· 勸架 ${S.cnt['勸架']||0} 次 · 救人 ${S.cnt['救了同行']||0} 次`:'');
   $('bAgain').textContent=!ok?'再試一次（'+TN().split('・')[0]+'）':first?'接受正式挑戰（普通）':TIER()===1?'挑戰普通（分數累計）':S.night===2?'挑戰困難（分數累計）':'再來一輪（更亂，分數累計）';
   {const r=$('bReset');r.style.display=ok?'block':'none';r.textContent='再玩一次'+TN().split('・')[0]}tierUI('eTiers',1);$('eTierT').style.display=$('eTiers').style.display==='flex'?'block':'none';{const b=$('bShare');b.textContent='分享成績';b.style.display=self===top?'block':'none'}
   $('eMsg').textContent=ok?(first?'剛才只是新手村。要不要接受正式挑戰，體驗聖誕老人真正的辛苦？':`${TN()}送達！`)+`夢魔變成一顆橘子，歸你了。你送出的禮物：${GIFTS[S.tier][1]}（第 ${S.tier+1} 級，共 6 級）。`+(S.tier<5?`再 ${Math.ceil(GIFTS[S.tier+1][0]*GT())-S.ns} 分就能送「${GIFTS[S.tier+1][1]}」。`:'這是最好的禮物。')+(why==='new'?'新紀錄！':''):why==='gift'?'夢魔：「略略略～」被五官打中太多次，禮物只剩包裝紙。':why==='rival'?'同行先把禮物送到床頭了。超他的車、把他擠開，或讓器官和她的目光替你解決他。':why==='move'?'她睜眼的時候你還在動。徵兆出現後記得放開手指。':'她盯著的就是你站的那條道。紅燈一閃就要換道。';
@@ -679,7 +701,7 @@ function reset(){S.card=null;S.cardT=-99;$('card').classList.remove('show');snow
   Object.assign(santa,{x:0,p:0,stun:0,inv:0,kb:0,slow:1,slip:false,glide:0,pullX:0,pullZ:0,v:0,hp:100,ramp:0,still:0,dropped:0});S.noise=0;S.startle=false;S.score=0;S.maxP=0;noseRef=mouthRef=null;santa.bells=0;santa.boost=0;S.mult=1;S.nextPick=26;S.rollT=10;S.tilt=0;S.tiltTo=0;S.idle=0;picks.length=0;sayCd=0;demon.teeth=0;demon.hasTongue=false;demon.puff=0;S.lastRoll=0;S.lastBig=0;S.freeze=0;S.grace=0;S.cnt={};S.maxMult=1;S.fin=0;S.hits=0;S.startles=0;S.intro=0;demon.rideOn=false;demon.ht=[0,0];demon.spin=0;demon.kick=0;grabP=null;wob=0;jolt=0;
   for(const k in out)out[k]=0;for(const k in used)delete used[k];lvShown=1;S.rt=0;pull=0;S.teethLeft=12;S.toothless=false;S.last=0;Object.assign(face,{tgt:0,gaze:0,eyeOut:[false,false],eyesOut:false,noseOut:false,mouthOut:false,agape:false});
   mus.i=0;mus.t=0;mus.v=0;mus.b=0;mus.r=0;
-  Object.assign(S,{mode:'play',phase:'doze',pt:0,dur:1.6,round:0,queue:[],watch:[],time:0});input.hold=false;input.lane=1;input.sub=0;santa.shove=0;rivals.length=0;sleds.length=0;S.rvN=0;S.rvT=0;S.far=0;S.heat=0;S.kills=0;S.rvSeq=0;S.rvCd=0;S.burstW=0;warn.fill(0);
+  Object.assign(S,{mode:'play',phase:'doze',pt:0,dur:1.6,round:0,queue:[],watch:[],time:0});input.hold=false;input.lane=1;input.sub=0;santa.shove=0;rivals.length=0;sleds.length=0;S.rvN=0;S.rvT=0;S.far=0;S.heat=0;S.kills=0;S.deaths=0;S.calmT=0;S.bw={};S.dc={};S.rvSeq=0;S.rvCd=0;S.burstW=0;warn.fill(0);
   snoreOn=true;snoreBoost=0;demonShow=1;$('alarm').style.opacity=0;label('熟睡中');
   $('pMenu').classList.remove('show');$('pEnd').classList.remove('show')}
 
