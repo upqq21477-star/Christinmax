@@ -109,6 +109,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <h2 id="eTitle"></h2>
     <p id="eMsg"></p>
     <p id="eMed"></p>
+    <p id="eStat" style="font-size:13px;opacity:.85"></p>
     <div class="stat"><div><b id="eTime">0</b>秒數</div><div><b id="eHp">0</b>禮物完整度</div><div><b id="eScore">0</b>分數</div></div>
     <button class="go" id="bAgain" type="button">再送一次</button>
     <button id="bReset" type="button" style="display:none;width:100%;min-height:44px;margin-top:10px;border:1.5px solid #fff1d688;border-radius:12px;background:none;color:var(--cream);font:500 15px 'Noto Sans TC',sans-serif">回到第 1 夜</button>
@@ -314,7 +315,7 @@ function music(){if(!ac||S.mode!=='play')return;const target=S.maxP/LEN*SONG.len
 
 /* ---------- 狀態 ---------- */
 const S={mode:'load',phase:'doze',pt:0,dur:0,round:0,queue:[],watch:[],time:0,best:null};
-const input={hold:false,lane:1};S.night=1;S.carry=0;
+const input={hold:false,lane:1};S.cnt={};S.maxMult=1;S.night=1;S.carry=0;
 const out={eyes:0,teeth:0,mouth:0,tongue:0,nose:0};
 const ents=[];let slimes=[];const haz=[];const seen={};const used={};let lvShown=1,snPh=0;S.teethLeft=12;S.noise=0;S.score=0;S.maxP=0;santa.ramp=0;S.mult=1;santa.bells=0;santa.boost=0;S.tilt=0;S.tiltTo=0;S.rollT=10;S.nextPick=26;S.idle=0;S.lastRoll=0;S.lastBig=0;
 santa.bm=[];for(let i=0;i<5;i++){const b=mesh(new THREE.SphereGeometry(.09,6,6),new THREE.MeshBasicMaterial({color:C(0xffd166)}),.1+Math.cos(i*1.26)*.3,.86+Math.sin(i*1.26)*.3,.72);b.visible=false;santa.g.add(b);santa.bm.push(b)}
@@ -345,7 +346,7 @@ function spray(ln,from,ty,sc){const t=toothModel(sc||1.5),tv=8.5+DL()*1.4;fx.add
   ents.push(dt=>{t.position.z+=tv*dt;t.position.x+=(LX[ln]-t.position.x)*Math.min(1,dt*6);t.position.y+=(.7-t.position.y)*Math.min(1,dt*6);t.rotation.z+=dt*14;h.x=t.position.x;warn[ln]=Math.max(warn[ln],.12);
     const gone=()=>{haz.splice(haz.indexOf(h),1);fx.remove(t)};if(near(t,.7,.6)&&hit(ty||'teeth','被牙齒打中')){gone();return false}if(t.position.z>sz()+6){gone();return false}return true})}
 function bits(x,y,z){for(let i=0;i<7;i++){const q=mesh(new THREE.BoxGeometry(.2,.2,.2),new THREE.MeshBasicMaterial({color:C(i%3?0xc22a44:0xffd166)}),x,y,z);q.userData.k=0;fx.add(q);const a=i*.9,vx=Math.cos(a)*3.5,vz=Math.sin(a)*2+2,vy=5+Math.random()*2;let u=0;ents.push(dt=>{u+=dt;q.position.x+=vx*dt;q.position.z+=vz*dt;q.position.y+=(vy-16*u)*dt;q.rotation.x+=dt*10;if(u>.7||q.position.y<0){fx.remove(q);return false}return true})}}
-let gainT=0;function gain(n,txt){n=Math.round(n*S.mult);S.score+=n;const e=$('gain');e.textContent=txt+' +'+n;gainT=.9}
+let gainT=0;function gain(n,txt){S.cnt[txt]=(S.cnt[txt]||0)+1;n=Math.round(n*S.mult);S.score+=n;const e=$('gain');e.textContent=txt+' +'+n;gainT=.9}
 const TALK={hit:['好痛喔～','這也被打到？','哈哈哈哈','禮物要碎囉','回家吧老頭','笑死'],miss:['運氣啦','再來啊','哼','下次就中'],lv:['熱身結束','開始認真了','越來越近囉？'],
   startle:['吵死了你','她醒了喔～'],safe:['切，沒抓到','算你會躲'],idle:['跑快點啊','你好慢','胖子加油','要不要休息？','禮物給我啦','聖誕快樂啦'],pluck:['借一下～','拔蘿蔔～','這個歸我','嘿咻'],roll:['抓好囉～','雲霄飛車！'],sweet:['聽我唱歌～','睡吧睡吧～','翻個身吧～']};
 let sayT=0,sayCd=0;function say(a,force,raw){if(sayCd>0&&!force)return;let x=a[(Math.random()*a.length)|0];const n=demon.teeth,st=demon.hasTongue?3:n>=6?2:n>=2?1:0,keep=/[～！？—，]/;
@@ -466,13 +467,14 @@ function win(){S.mode='win';snoreOn=false;buzz([30,40,30,40,90]);for(let i=0;i<4
   setTimeout(()=>endPanel(true,nb?'new':''),2600)}
 function endPanel(ok,why){$('alarm').style.opacity=0;$('eRank').textContent=ok?['D','C','B','A','S','SS'][S.tier]:'';{const m=[];if(ok){if(!S.hits)m.push('無傷');if(!S.startles)m.push('沒吵醒她');if(S.time<120)m.push('兩分鐘內');if(santa.bells>=3)m.push('叮噹滿身')}$('eMed').textContent=m.length?'徽章：'+m.join('、'):''}$('pEnd').classList.add('show');
   $('eTitle').textContent=ok?'大橘大利，今晚吃橘':why==='gift'?'禮物碎光了':'她看見你了';
+  $('eStat').textContent=`驚險閃過 ${S.cnt['驚險閃過']||0} 次 · 躲過睜眼 ${S.cnt['沒被發現']||0} 次 · 最高倍率 ×${S.maxMult.toFixed(1)} · 被打中 ${S.hits} 次`;
   $('bAgain').textContent=ok?'挑戰第 '+(S.night+1)+' 夜（更快，分數累計）':'再送一次';$('bReset').style.display=ok?'block':'none';{const b=$('bShare');b.textContent='分享成績';b.style.display=self===top?'block':'none'}
   $('eMsg').textContent=ok?`第 ${S.night} 夜送達！夢魔變成一顆橘子，歸你了。你送出的禮物：${GIFTS[S.tier][1]}（第 ${S.tier+1} 級，共 6 級）。`+(S.tier<5?`再 ${GIFTS[S.tier+1][0]-S.ns} 分就能送「${GIFTS[S.tier+1][1]}」。`:'這是最好的禮物。')+(why==='new'?'新紀錄！':''):why==='gift'?'夢魔：「略略略～」被五官打中太多次，禮物只剩包裝紙。':why==='move'?'她睜眼的時候你還在動。徵兆出現後記得放開手指。':'她盯著的就是你站的那條道。紅燈一閃就要換道。';
   $('eTime').textContent=S.time.toFixed(1);$('eHp').textContent=Math.round(santa.hp)+'%';$('eScore').textContent=ok?S.score:'—';
   $('eBest').textContent=S.best?`最佳：${S.best.score} 分（${S.best.time} 秒，禮物 ${S.best.hp}%）`:'還沒有送達紀錄'}
 function reset(){ents.length=0;haz.length=0;slimes=[];while(fx.children.length)fx.remove(fx.children[0]);
   if(!santa.gift.parent||santa.gift.parent!==santa.g){santa.gift.scale.setScalar(1);santa.gift.position.set(0,2.2,.05);santa.g.add(santa.gift)}
-  Object.assign(santa,{x:0,p:0,stun:0,inv:0,kb:0,slow:1,slip:false,glide:0,pullX:0,pullZ:0,v:0,hp:100,ramp:0,still:0,dropped:0});S.noise=0;S.startle=false;S.score=0;S.maxP=0;noseRef=mouthRef=null;santa.bells=0;santa.boost=0;S.mult=1;S.nextPick=26;S.rollT=10;S.tilt=0;S.tiltTo=0;S.idle=0;picks.length=0;sayCd=0;demon.teeth=0;demon.hasTongue=false;demon.puff=0;S.lastRoll=0;S.lastBig=0;S.freeze=0;S.grace=0;S.hits=0;S.startles=0;S.intro=0;demon.rideOn=false;demon.ht=[0,0];demon.spin=0;demon.kick=0;grabP=null;wob=0;jolt=0;
+  Object.assign(santa,{x:0,p:0,stun:0,inv:0,kb:0,slow:1,slip:false,glide:0,pullX:0,pullZ:0,v:0,hp:100,ramp:0,still:0,dropped:0});S.noise=0;S.startle=false;S.score=0;S.maxP=0;noseRef=mouthRef=null;santa.bells=0;santa.boost=0;S.mult=1;S.nextPick=26;S.rollT=10;S.tilt=0;S.tiltTo=0;S.idle=0;picks.length=0;sayCd=0;demon.teeth=0;demon.hasTongue=false;demon.puff=0;S.lastRoll=0;S.lastBig=0;S.freeze=0;S.grace=0;S.cnt={};S.maxMult=1;S.fin=0;S.hits=0;S.startles=0;S.intro=0;demon.rideOn=false;demon.ht=[0,0];demon.spin=0;demon.kick=0;grabP=null;wob=0;jolt=0;
   for(const k in out)out[k]=0;for(const k in used)delete used[k];lvShown=1;S.rt=0;pull=0;S.teethLeft=12;S.toothless=false;S.last=0;Object.assign(face,{tgt:0,gaze:0,eyeOut:[false,false],eyesOut:false,noseOut:false,mouthOut:false,agape:false});
   mus.i=0;mus.t=0;mus.v=0;
   Object.assign(S,{mode:'play',phase:'doze',pt:0,dur:1.6,round:0,queue:[],watch:[],time:0});input.hold=false;input.lane=1;warn.fill(0);
@@ -525,6 +527,7 @@ function update(dt){
   {const live=S.phase==='dream'||S.phase==='recall',loud=live&&santa.boost<=0?Math.max(0,v-3.2)*(16+40*santa.p/LEN)*(1+.15*santa.bells):0;S.noise=clamp(S.noise+(loud>0?loud:-14)*dt,0,100);if(S.noise>45)tip('noise','太吵了！放開一下讓吵醒值下降');
    if(S.noise>=100&&live){S.noise=0;S.mult=1;S.startles++;santa.hp=Math.max(1,santa.hp-8);say(TALK.startle,1);S.queue.length=0;if(S.phase==='dream')startRecall();S.startle=true;S.rt=9;label('太吵了！她被你吵醒','red');toast('驚醒！');sfx.wake()}}
   if(S.phase==='awake'&&S.pt>.35){const bad=S.watch.includes(laneOf(santa.x))?'lane':(input.hold||v>.05)?'move':'';if(bad){if(S.round===1&&!S.grace){S.grace=1;santa.hp=Math.max(0,santa.hp-30);S.mult=1;shake=.6;sfx.hit();bits(santa.x,1.6,sz());toast(bad==='lane'?'差點被看到！別站紅燈道':'差點被看到！她睜眼時別動');input.hold=false;santa.ramp=0;if(santa.hp<=0)return lose('gift');S.phase='doze';S.pt=0;S.dur=1;face.tgt=0;face.gaze=0;S.watch=[];snoreOn=true;label('好險…她又睡著了');$('alarm').style.opacity=0}else return lose(bad)}}
+  S.maxMult=Math.max(S.maxMult,S.mult);if(!S.fin&&LEN-santa.p<30){S.fin=1;toast('床頭到了，最後衝刺！');say(['不准過去！','等一下啦！','我不要變橘子'],1)}
   if(santa.p>=LEN){santa.p=LEN;return win()}
 }
 function draw(dt){
@@ -538,7 +541,7 @@ function draw(dt){
   const hide=S.mode==='play'&&S.phase==='awake'&&!run;g.scale.set(1.2,1.2*(hide?.62:1),1.2);
   g.rotation.z=santa.stun>0?Math.sin(t*30)*.35:(santa.slip?Math.sin(t*9)*.2:clamp((LX[input.lane]-santa.x)*-.28,-.4,.4));g.rotation.x=santa.stun>0?.5:0;
   g.visible=!(santa.inv>0&&Math.floor(t*14)%2);
-  if(santa.gift.parent===santa.g){santa.gift.scale.setScalar(.55+.85*santa.hp/100);santa.gift.rotation.z=run?Math.sin(t*16)*.1:0;santa.gift.position.y=2.2+(run?Math.abs(Math.sin(t*16))*.06:0)}
+  if(santa.gift.parent===santa.g){santa.gift.scale.setScalar(.5+.6*santa.hp/100);santa.gift.rotation.z=run?Math.sin(t*16)*.1:0;santa.gift.position.y=2.12+(run?Math.abs(Math.sin(t*16))*.06:0)}
   lantern.position.set(santa.x,2.4,sz()+.6);
   // 床頭與宿主
   const hz=sz()-headDist();bedhead.position.z=hz;
