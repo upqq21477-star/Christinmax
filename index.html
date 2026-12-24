@@ -242,6 +242,8 @@ const santa={g:new THREE.Group(),x:0,p:0,stun:0,inv:0,kb:0,slow:1,slip:false,gli
  g.scale.setScalar(1.2);scene.add(g)}
 
 const fx=new THREE.Group();scene.add(fx);
+// 特效用完就釋放幾何體，不然玩久了手機記憶體會一直漲（頭模型和常駐物件的不放）
+const keepGeo=new Set();{const rm=fx.remove.bind(fx);fx.remove=o=>{rm(o);if(o&&o!==santa.gift)o.traverse(c=>{if(c.geometry&&!keepGeo.has(c.geometry))c.geometry.dispose()});return fx}}
 const shPool=[];for(let i=0;i<22;i++){const m=mesh(new THREE.CircleGeometry(.6,14),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.38,depthWrite:false}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);shPool.push(m)}
 
 /* ---------- 宿主的臉 ---------- */
@@ -253,7 +255,7 @@ const NOSE=['skinPlain_4','skinPlain_5','skinPlain_6','darkMat_3','skinPlain_7',
 function setupFace(root){
   head=root;head.scale.setScalar(HS);head.position.set(0,HY,0);head.rotation.x=-.08;bedhead.add(head);
   const hm=head.getObjectByName('head_model')||head;
-  [...EYE[0],...EYE[1],...EYEX[0],...EYEX[1],...NOSE,...LIPS].forEach(k=>face.n[k]=head.getObjectByName(k));
+  [...EYE[0],...EYE[1],...EYEX[0],...EYEX[1],...NOSE,...LIPS].forEach(k=>face.n[k]=head.getObjectByName(k));head.traverse(c=>c.geometry&&keepGeo.add(c.geometry));
   const lidM=M(0xe9b596,{roughness:.6}),dark=new THREE.MeshBasicMaterial({color:C(0x2a0f14)});
   face.lids=[-1,1].map(s=>{const l=mesh(new THREE.SphereGeometry(1,20,12),lidM,s*.26,.28,.668);hm.add(l);return l});
   face.sock=[-1,1].map(s=>{const k=mesh(new THREE.SphereGeometry(1,24,16),(hm.isMesh&&hm.material)||lidM,s*.26,.31,.6);k.scale.set(.2,.17,.082);hm.add(k);return k});
@@ -654,7 +656,7 @@ const TOTAL=2813752;
   new THREE.GLTFLoader().parse(buf.buffer,'',g=>{setupFace(g.scene);snoreOn=true;S.mode='menu';$('pLoad').style.display='none';$('pMenu').classList.add('show');
     $('bestTxt').textContent=S.best?`最佳：${S.best.score} 分（${S.best.time} 秒，禮物 ${S.best.hp}%）`:'';},e=>{$('loadTxt').textContent='模型讀取失敗：'+(e&&e.message||e)})
 }catch(e){$('loadTxt').textContent='模型載入失敗，請重新整理再試。'}})();
-window.__g={RAW,get ac(){return ac},get mg(){return mg},mus,S,santa,input,haz,warn,out,face,LX,LW,LEN,reset,update,draw,laneOf,sz};
+window.__g={RAW,renderer,scene,get ac(){return ac},get mg(){return mg},mus,S,santa,input,haz,warn,out,face,LX,LW,LEN,reset,update,draw,laneOf,sz};
 requestAnimationFrame(frame);
 }
 </script>
