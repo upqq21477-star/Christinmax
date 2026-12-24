@@ -20,7 +20,9 @@ canvas{display:block;width:100%;height:100%}
 #left{font-weight:900;font-size:17px;text-shadow:0 2px 0 #0008}
 #left small{font-weight:500;font-size:13px;opacity:.85}
 #hpw{display:flex;align-items:center;gap:8px;font-size:13px}
-#hp{width:96px;height:12px;background:#0006;border:1.5px solid var(--cream);border-radius:7px;overflow:hidden}
+#mult{color:var(--gold);font-size:17px;font-weight:900}
+#say{position:absolute;left:10px;top:196px;max-width:56%;background:#fff;color:#2a1608;font-weight:900;font-size:15px;padding:6px 10px;border-radius:14px 14px 14px 2px;opacity:0;transition:opacity .15s;box-shadow:0 2px 0 #0006}
+#hp{width:60px;height:12px;background:#0006;border:1.5px solid var(--cream);border-radius:7px;overflow:hidden}
 #hp i{display:block;height:100%;background:var(--cran);width:100%}
 #noise{grid-column:1/3;height:16px;background:#ffffff1f;border-radius:8px;position:relative;overflow:hidden}#noise i{position:absolute;left:0;top:0;bottom:0;background:#ff9f1c}#noise span{position:absolute;left:8px;top:0;font-size:11px;line-height:16px;color:#fff}
 #phase{position:absolute;left:0;right:0;top:86px;text-align:center;font-weight:900;font-size:17px;text-shadow:0 2px 0 #000a;padding:0 12px}
@@ -62,12 +64,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div id="alarm"></div>
     <div id="top">
       <div id="track"><i id="prog"></i></div>
-      <div id="left">等級 <span id="lv">1</span> · 還剩 <span id="rem">200</span> <small>公尺 · <span id="time">0</span> 分</small></div>
-      <div id="hpw">禮物 <div id="hp"><i id="hpi"></i></div></div>
+      <div id="left">Lv<span id="lv">1</span> · 剩 <span id="rem">200</span><small>公尺</small> · <span id="time">0</span><small>分</small></div>
+      <div id="hpw"><b id="mult">×1.0</b> 禮物 <div id="hp"><i id="hpi"></i></div></div>
       <div id="noise"><i id="nzi"></i><span>吵醒值</span></div>
     </div>
     <div id="phase"></div>
     <div id="gain"></div>
+    <div id="say"></div>
     <div id="tip"></div>
     <div id="toast"></div>
     <div id="lanes"><b>左</b><b>中</b><b>右</b></div>
@@ -78,14 +81,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <h1><span>平安夜特別篇</span>別吵醒她</h1>
     <p>你是聖誕老人。從床尾跑到床頭，把禮物放在她身邊。</p>
     <ul>
-      <li><b>按住</b>畫面前進，<b>放開</b>就停；手指左右移換道。</li>
-      <li>一直跑會越跑越快（有上限），也越吵。吵醒值滿了她會驚醒；越靠近她越容易吵醒。</li>
-      <li>極速時每秒加分；貼著器官閃過、撐過她醒來也加分。分數越高，送出的禮物越好。</li>
-      <li>夢魔會拆她的五官丟你。賽道亮黃色就是要來了。</li>
-      <li>牙齒拔光後他才會丟嘴巴；嘴巴在場時所有傷害 ×1.5。</li>
-      <li>打呼變急＝夢魔在收器官；打呼一停，她就要醒了。</li>
-      <li>每 30 公尺升一級，越靠近她攻擊越快越多。</li>
-      <li>她睜眼時<b>不能動</b>，也不能站在<b>紅燈</b>那條道。</li>
+      <li><b>按住</b>前進，<b>放開</b>就停，手指左右移換道。</li>
+      <li>夢魔會拆她的五官丟你，賽道亮黃色就閃。</li>
+      <li>打呼變急再停下＝她要醒了：離開<b>紅燈道</b>，然後<b>不要動</b>。</li>
+      <li>跑越久越快也越吵。不被打中倍率就一直漲；鈴鐺讓倍率漲更快，但會拖慢你。</li>
     </ul>
     <button class="go" id="bStart" type="button">出發送禮</button>
     <p id="bestTxt" style="text-align:center;font-size:13px;opacity:.8;margin-top:10px"></p>
@@ -113,7 +112,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 
 /* ---------- 可調數值（平衡都在這裡） ---------- */
 const LW=1.7, LX=[-LW,0,LW], LEN=200, SPEED=3.0;
-const DMG={eyes:25,teeth:10,tongue:18,nose:20};
+const DMG={eyes:28,teeth:12,tongue:20,nose:22};
 const KB={eyes:3,teeth:1,tongue:2,nose:8};
 
 /* ---------- 場景 ---------- */
@@ -166,18 +165,22 @@ const bulbs=[];
 
 // 夢魔
 const demon=new THREE.Group();demon.position.set(-4.1,4.3,1.4);bedhead.add(demon);demon.hands=[];
-demon.arms=[];
-{const dm=M(0x8a45ff,{roughness:.5,emissive:C(0x3a148a)}),wm=new THREE.MeshBasicMaterial({color:0xffffff}),bm=new THREE.MeshBasicMaterial({color:C(0x1a0733)}),ym=new THREE.MeshBasicMaterial({color:C(0xffe14d)});
- const b=mesh(new THREE.ConeGeometry(1.5,3,14),dm,0,-.4,0);b.rotation.x=Math.PI;demon.add(b);
- demon.add(mesh(new THREE.SphereGeometry(1.2,16,12),dm,0,1.3,0));
- demon.add(mesh(new THREE.BoxGeometry(1.35,.46,.1),bm,0,.85,1.08));
- for(let i=0;i<6;i++){const tt=mesh(new THREE.ConeGeometry(.1,.26,4),wm,-.5+i*.2,i%2?.72:.98,1.14);if(!(i%2))tt.rotation.z=Math.PI;demon.add(tt)}
- for(const s of[-1,1]){const h=mesh(new THREE.ConeGeometry(.28,1.1,8),dm,s*.75,2.45,0);h.rotation.z=-s*.5;demon.add(h);
-  demon.add(mesh(new THREE.SphereGeometry(.24,8,8),ym,s*.45,1.5,1.02));demon.add(mesh(new THREE.SphereGeometry(.09,6,6),bm,s*.45,1.5,1.24));
-  const br=mesh(new THREE.BoxGeometry(.62,.14,.1),bm,s*.45,1.86,1.05);br.rotation.z=s*.45;demon.add(br);
-  const hand=new THREE.Group();hand.add(mesh(new THREE.SphereGeometry(.4,10,8),dm));for(let f=-1;f<=1;f++){const c=mesh(new THREE.ConeGeometry(.12,.55,6),dm,f*.22,0,.45);c.rotation.x=Math.PI/2;hand.add(c)}
+demon.arms=[];demon.taunt=0;
+{const om=M(0xff9a1f,{roughness:.55,emissive:C(0x5a2400)}),pm=M(0x8a45ff,{roughness:.5,emissive:C(0x3a148a)}),B=c=>new THREE.MeshBasicMaterial({color:C(c)});
+ demon.add(mesh(new THREE.SphereGeometry(1.5,22,16),om,0,1,0));
+ const tail=mesh(new THREE.ConeGeometry(1,2.4,12),pm,0,-1.3,0);tail.rotation.x=Math.PI;demon.add(tail);
+ demon.add(mesh(new THREE.CylinderGeometry(.08,.12,.35,6),M(0x1f6b4a),0,2.6,0));
+ const mo=mesh(new THREE.SphereGeometry(1,18,10),B(0x4a0b0b),0,.5,1.3);mo.scale.set(.9,.42,.14);demon.add(mo);
+ for(let i=0;i<7;i++){const x=-.6+i*.2;demon.add(mesh(new THREE.BoxGeometry(.17,.26,.08),B(0xfff0a8),x,.72-Math.abs(x)*.12,1.44-x*x*.25))}
+ for(let i=0;i<6;i++){const x=-.45+i*.18;demon.add(mesh(new THREE.BoxGeometry(.15,.18,.08),B(0xffe680),x,.3+Math.abs(x)*.1,1.42-x*x*.25))}
+ demon.tongue=mesh(new THREE.SphereGeometry(1,10,8),B(0xff6f91),0,.2,1.75);demon.tongue.scale.set(.3,.1,.55);demon.tongue.visible=false;demon.add(demon.tongue);
+ for(const s of[-1,1]){const e=mesh(new THREE.SphereGeometry(1,14,10),B(0xf4f4f4),s*.55,1.45,1.3);e.scale.set(.36,.25,.12);demon.add(e);
+  demon.add(mesh(new THREE.SphereGeometry(.14,10,8),B(0x7f96ad),s*.55+.1,1.43,1.4));demon.add(mesh(new THREE.SphereGeometry(.07,8,6),B(0x111111),s*.55+.12,1.43,1.5));
+  const lid=mesh(new THREE.SphereGeometry(1,12,8),om,s*.55,1.64,1.3);lid.scale.set(.4,.16,.16);demon.add(lid);
+  const br=mesh(new THREE.BoxGeometry(.6,.09,.08),B(0xb35f00),s*.55,1.86,1.22);br.rotation.z=-s*.2;demon.add(br);
+  const hand=new THREE.Group();hand.add(mesh(new THREE.SphereGeometry(.4,10,8),om));for(let f=-1;f<=1;f++){const c=mesh(new THREE.ConeGeometry(.12,.55,6),om,f*.22,0,.45);c.rotation.x=Math.PI/2;hand.add(c)}
   hand.position.set(s*2.1,.2,.8);demon.hands.push(hand);demon.add(hand);
-  const arm=mesh(new THREE.CylinderGeometry(.16,.22,1,8),dm);demon.arms.push(arm);demon.add(arm)}}
+  const arm=mesh(new THREE.CylinderGeometry(.16,.22,1,8),om);demon.arms.push(arm);demon.add(arm)}}
 let demonShow=1,demonPunch=0,pull=0,pullDur=1,demonLaugh=0;const tmpA=new V3(),tmpB=new V3(),UP=new V3(0,1,0);const grab=new V3(2.1,.2,.8);
 
 // 聖誕老人
@@ -199,6 +202,7 @@ const santa={g:new THREE.Group(),x:0,p:0,stun:0,inv:0,kb:0,slow:1,slip:false,gli
  g.scale.setScalar(1.2);scene.add(g)}
 
 const fx=new THREE.Group();scene.add(fx);
+const shPool=[];for(let i=0;i<22;i++){const m=mesh(new THREE.CircleGeometry(.6,14),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.38,depthWrite:false}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);shPool.push(m)}
 
 /* ---------- 宿主的臉 ---------- */
 let head=null;
@@ -255,8 +259,11 @@ const sfx={hit:()=>{tone(160,.25,'square',.25,50)},tooth:()=>tone(900,.08,'squar
 const S={mode:'load',phase:'doze',pt:0,dur:0,round:0,queue:[],watch:[],time:0,best:null};
 const input={hold:false,lane:1};
 const out={eyes:0,teeth:0,mouth:0,tongue:0,nose:0};
-const ents=[];let slimes=[];const haz=[];const seen={};const used={};let lvShown=1,snPh=0;S.teethLeft=12;S.noise=0;S.score=0;S.maxP=0;santa.ramp=0;face.ag=0;face.eyeOut=[false,false];
+const ents=[];let slimes=[];const haz=[];const seen={};const used={};let lvShown=1,snPh=0;S.teethLeft=12;S.noise=0;S.score=0;S.maxP=0;santa.ramp=0;S.mult=1;santa.bells=0;santa.boost=0;S.tilt=0;S.tiltTo=0;S.rollT=10;S.nextPick=30;S.idle=0;
+santa.bm=[];for(let i=0;i<5;i++){const b=mesh(new THREE.SphereGeometry(.09,6,6),new THREE.MeshBasicMaterial({color:C(0xffd166)}),.1+Math.cos(i*1.26)*.3,.86+Math.sin(i*1.26)*.3,.72);b.visible=false;santa.g.add(b);santa.bm.push(b)}
+face.ag=0;face.eyeOut=[false,false];
 const LV=()=>clamp(1+Math.floor(santa.p/LEN*5),1,5);
+const DL=()=>Math.min(7,LV()+(S.mult-1)*.8);
 const outN=()=>['eyes','teeth','mouth','tongue','nose'].filter(k=>out[k]>0).length;
 const recalled=rc=>(S.phase==='recall'||S.phase==='omen')&&S.rt>rc;
 let shake=0,clock=0;
@@ -272,16 +279,23 @@ function label(t,c){const e=$('phase');e.textContent=t;e.className=c||''}
 
 function flight(obj,from,toFn,T,arc,done){let t=0;ents.push(dt=>{t+=dt/T;const k=Math.min(t,1),to=toFn();obj.position.lerpVectors(from,to,k);obj.position.y+=Math.sin(k*Math.PI)*arc;obj.rotation.x+=dt*8;
   if(k>=1){obj.rotation.set(0,0,0);done();return false}return true})}
-function hit(type,msg){if(santa.inv>0||S.mode!=='play')return false;santa.inv=1.3;santa.stun=.55;santa.kb=KB[type];santa.hp=Math.max(0,santa.hp-DMG[type]*(face.mouthOut?1.5:1));demonLaugh=1;sfx.laugh();santa.ramp=0;shake=.45;toast(msg);sfx.hit();
+function hit(type,msg){if(santa.inv>0||S.mode!=='play')return false;santa.inv=1.3;santa.stun=.55;santa.kb=KB[type];santa.hp=Math.max(0,santa.hp-DMG[type]*(face.mouthOut?1.5:1));demonLaugh=1;sfx.laugh();santa.ramp=0;demon.taunt=1.3;S.mult=1;if(santa.bells>0)santa.bells--;say(TALK.hit);shake=.45;toast(msg);sfx.hit();
   if(santa.hp<=0)lose('gift');return true}
 const near=(o,rx,rz)=>Math.abs(o.position.x-santa.x)<rx&&Math.abs(o.position.z-sz())<rz;
 let noseRef=null,mouthRef=null;const boost=o=>mouthRef&&Math.hypot(o.position.x-mouthRef.x,o.position.z-mouthRef.z)<mouthRef.R?1.6:1;
 function spray(ln,from){const t=toothModel(1.5);fx.add(t);t.position.copy(from);const h={x:LX[ln],o:t,r:.75};haz.push(h);
   ents.push(dt=>{t.position.z+=15*dt;t.position.x+=(LX[ln]-t.position.x)*Math.min(1,dt*6);t.position.y+=(.7-t.position.y)*Math.min(1,dt*6);t.rotation.z+=dt*14;h.x=t.position.x;warn[ln]=Math.max(warn[ln],.12);
     const gone=()=>{haz.splice(haz.indexOf(h),1);fx.remove(t)};if(near(t,.7,.6)&&hit('teeth','被牙齒打中')){gone();return false}if(t.position.z>sz()+6){gone();return false}return true})}
-let gainT=0;function gain(n,txt){S.score+=n;const e=$('gain');e.textContent=txt+' +'+n;e.style.opacity=1;gainT=.9}
-const GIFTS=[[0,'一塊煤炭'],[3500,'一隻襪子'],[4800,'手織圍巾'],[5800,'泰迪熊'],[6800,'音樂盒'],[7800,'北極星水晶球']];
-function pluck(p,dur,cb){const w=faceW(p);demon.worldToLocal(w);grab.copy(w);pull=dur;pullDur=dur;after(dur,()=>{sfx.pop();demonPunch=1;cb()})}
+let gainT=0;function gain(n,txt){n=Math.round(n*S.mult);S.score+=n;const e=$('gain');e.textContent=txt+' +'+n;e.style.opacity=1;gainT=.9}
+const TALK={hit:['好痛喔～','這也被打到？','哈哈哈哈','禮物要碎囉','回家吧老頭','笑死'],miss:['運氣啦','再來啊','哼','下次就中'],lv:['熱身結束','開始認真了','越來越近囉？'],
+  startle:['吵死了你','她醒了喔～'],safe:['切，沒抓到','算你會躲'],idle:['跑快點啊','你好慢','胖子加油','要不要休息？','禮物給我啦','聖誕快樂啦'],pluck:['借一下～','拔蘿蔔～','這個歸我','嘿咻'],roll:['抓好囉～','雲霄飛車！']};
+let sayT=0,sayCd=0;function say(a,force){if(sayCd>0&&!force)return;const e=$('say');e.textContent=a[(Math.random()*a.length)|0];e.style.opacity=1;sayT=1.7;sayCd=2.6}
+const picks=[];function spawnPick(){const bell=santa.p>40&&Math.random()<.75,g=new THREE.Group();
+  if(bell){const gm=new THREE.MeshStandardMaterial({color:C(0xffd166),emissive:C(0x7a5200),roughness:.3,metalness:.4});g.add(mesh(new THREE.ConeGeometry(.4,.55,12),gm,0,.1,0));g.add(mesh(new THREE.SphereGeometry(.2,8,8),gm,0,.36,0));g.add(mesh(new THREE.SphereGeometry(.1,6,6),M(0x8a5a2b),0,-.22,0))}
+  else{const k=new THREE.Group();k.add(mesh(new THREE.CylinderGeometry(.45,.45,.12,14),M(0xc98a45)));for(let i=0;i<5;i++)k.add(mesh(new THREE.SphereGeometry(.07,6,6),M(0x4a2a1c),Math.cos(i*1.3)*.24,.07,Math.sin(i*1.3)*.24));k.rotation.x=Math.PI/2;g.add(k)}
+  g.userData.bell=bell;g.position.set(LX[(Math.random()*3)|0],.9,sz()-22);fx.add(g);picks.push(g)}
+const GIFTS=[[0,'一塊煤炭'],[6500,'一隻襪子'],[8000,'手織圍巾'],[9500,'泰迪熊'],[11500,'音樂盒'],[14000,'北極星水晶球']];
+function pluck(p,dur,cb){if(dur>.3)say(TALK.pluck);const w=faceW(p);demon.worldToLocal(w);grab.copy(w);pull=dur;pullDur=dur;after(dur,()=>{sfx.pop();demonPunch=1;cb()})}
 function toothModel(sc){const g=new THREE.Group(),m=M(0xfffdf2,{roughness:.25});const c=mesh(new THREE.SphereGeometry(.3,10,8),m,0,.12,0);c.scale.set(1,.85,.9);g.add(c);
   for(const s of[-1,1]){g.add(mesh(new THREE.SphereGeometry(.13,6,6),m,s*.14,.36,0));const r=mesh(new THREE.ConeGeometry(.13,.5,7),M(0xf1e3c4),s*.14,-.28,0);r.rotation.x=Math.PI;g.add(r)}
   g.scale.setScalar(sc);return g}
@@ -296,7 +310,7 @@ eyes(){out.eyes=2;tip('eyes','眼球保齡：看黃色預告，別站在那條�
     b.add(mesh(new THREE.SphereGeometry(.4,14,10),M(0x7a4a2a,{roughness:.2}),0,0,.5));b.add(mesh(new THREE.SphereGeometry(.2,10,8),M(0x120a08),0,0,.76));
     fx.add(b);warn[ln]=Math.max(warn[ln],1.5);throwFx(i?P.eyeR:P.eyeL);
     const to=new V3(LX[ln],.75,ahead(19));
-    flight(b,faceW(i?P.eyeR:P.eyeL),()=>to,.95,4,()=>{let sp=7.5+LV()*1.2,tx=LX[ln],sw=0,slid=0,plug=0;const rc=rnd(.2,1.2);const h={x:LX[ln],o:b,r:1.05};haz.push(h);
+    flight(b,faceW(i?P.eyeR:P.eyeL),()=>to,.95,4,()=>{let sp=7.5+DL()*1.2,tx=LX[ln],sw=0,slid=0,plug=0;const rc=rnd(.2,1.2);const h={x:LX[ln],o:b,r:1.05};haz.push(h);
       ents.push(dt=>{b.position.z+=sp*boost(b)*dt;b.rotation.x+=sp*dt/.75;
         if(!slid&&slimes.some(q=>Math.hypot(q.m.position.x-b.position.x,q.m.position.z-b.position.z)<.9)){slid=1;sp*=1.5;tx=LX[laneOf(santa.x)];warn[laneOf(santa.x)]=1;toast('眼球踩到口水，打滑變道')}
         if(noseRef&&Math.abs(noseRef.x-b.position.x)<.9&&Math.abs(noseRef.z-b.position.z)<1){noseRef.plug=1;plug=1}
@@ -317,7 +331,7 @@ teeth(){out.teeth=1;S.teethLeft=12;tip('teeth','拔牙：夢魔一顆顆拔，�
   shots.forEach(([at,l,f])=>after(at,()=>{if(recalled(rc))return fin();
     const ln=typeof l==='object'?(l.ln==null?(l.ln=laneOf(santa.x)):l.ln):l<0?laneOf(santa.x):l;warn[ln]=Math.max(warn[ln],1);
     pluck(P.mouth,.13,()=>{if(--S.teethLeft<=0)S.toothless=true;
-    const t=toothModel(1.5);fx.add(t);const to=new V3(LX[ln],.6,ahead(16));const sp=f==='roll'?5.5+L*1.1:f==='hop'?4.5+L:11+L*1.6;
+    const t=toothModel(1.5);fx.add(t);const to=new V3(LX[ln],.6,ahead(16));const D=DL(),sp=f==='roll'?5.5+D*1.1:f==='hop'?4.5+D:11+D*1.6;
     flight(t,faceW(P.mouth),()=>to,.55,2,()=>{sfx.tooth();const h={x:LX[ln],o:t,r:.75};haz.push(h);let tt=0;
       ents.push(dt=>{tt+=dt;t.position.z+=sp*boost(t)*dt;h.x=t.position.x;{const cl=laneOf(t.position.x);warn[cl]=Math.max(warn[cl],.12)}
         if(f==='roll'){t.rotation.x+=sp*dt/.5;t.position.y=.5}else if(f==='hop'){t.position.y=.5+Math.abs(Math.sin(tt*4.5))*2;t.rotation.z=Math.sin(tt*9)*.4}else{t.rotation.z+=dt*14;t.position.y=.7}
@@ -341,7 +355,7 @@ tongue(){out.tongue=1;face.agape=true;const rc=rnd(.3,1.8);tip('tongue','舌頭�
   const tipM=mesh(new THREE.SphereGeometry(.4,12,8),pm,0,.05,.8);tipM.scale.set(1,.5,1);g.add(tipM);fx.add(g);throwFx(P.mouth);
   const ln=(Math.random()*3)|0,to=new V3(LX[ln],.25,ahead(14));
   flight(g,faceW(P.mouth),()=>to,.9,3.5,()=>{let t=0,last=to.z,ph=rnd(0,6);const h={x:to.x,o:g,r:.95};haz.push(h);
-    ents.push(dt=>{t+=dt;const pulse=.5+.5*Math.sin(t*6);g.position.z+=(1.2+2.6*pulse)*(1+LV()*.12)*dt;g.position.x=clamp(LX[ln]+Math.sin(t*1.1+ph)*LW,-LW,LW);h.x=g.position.x;
+    ents.push(dt=>{t+=dt;const pulse=.5+.5*Math.sin(t*6);g.position.z+=(1.2+2.6*pulse)*(1+DL()*.12)*dt;g.position.x=clamp(LX[ln]+Math.sin(t*1.1+ph)*LW,-LW,LW);h.x=g.position.x;
       g.scale.z=1+.3*pulse;g.position.y=.25;
       if(g.position.z-last>.5){last=g.position.z;const s=mesh(new THREE.CircleGeometry(.72,14),new THREE.MeshBasicMaterial({color:C(0xa8e6ff),transparent:true,opacity:.55,depthWrite:false}),g.position.x,.05,g.position.z);s.rotation.x=-Math.PI/2;fx.add(s);slimes.push({m:s,life:6})}
       if(near(g,.85,1.0))hit('tongue','被舌頭舔到');
@@ -356,7 +370,7 @@ nose(){out.nose=1;face.noseOut=true;const rc=rnd(.3,1.8);tip('nose','鼻子吸�
     ents.push(dt=>{t+=dt;n.position.y=1.2+Math.sin(t*4)*.12;n.scale.setScalar(HS*1.6*(1+.08*Math.sin(t*12)));
       const dz=sz()-to.z,dx=to.x-santa.x;
       wind.forEach(w=>{w.userData.k+=dt*.9;if(w.userData.k>1)w.userData.k=0;const k=w.userData.k;w.position.set(w.userData.x+(to.x-w.userData.x)*k,w.userData.y+(1.2-w.userData.y)*k,to.z+16*(1-k));w.lookAt(to)});
-      if(dz>-1.2&&dz<18){const c=1-dz/18;santa.pullZ=(1.3+2.2*c)*(1+LV()*.08);santa.pullX=Math.sign(dx)*Math.min(Math.abs(dx)*3,1+4.2*c)}
+      if(dz>-1.2&&dz<18){const c=1-dz/18;santa.pullZ=(1.3+2.2*c)*(1+DL()*.08);santa.pullX=Math.sign(dx)*Math.min(Math.abs(dx)*3,1+4.2*c)}
       if(Math.abs(dx)<.8&&Math.abs(dz)<.9){if(hit('nose','哈啾！被噴回去'))sfx.sneeze();leave();return false}
       if(noseRef&&noseRef.plug){toast('鼻子被眼球塞住了');gain(300,'塞住鼻子');leave();return false}
       if(noseRef&&noseRef.n>=3){const k=noseRef.n;noseRef.n=0;sfx.sneeze();toast('哈啾！牙齒噴出來');for(let j=0;j<k;j++){const l2=j?(Math.random()*3)|0:laneOf(santa.x);warn[l2]=Math.max(warn[l2],1);after(.55+j*.2,()=>spray(l2,n.position))}}
@@ -369,7 +383,7 @@ const ATK={eyes:RAW.eyes,teeth:RAW.teeth,
 /* ---------- 回合 ---------- */
 function startDream(){S.phase='dream';S.pt=0;S.round++;const L=LV();let q;
   if(S.round===1)q=[[.8,'eyes'],[4.2,'teeth']];
-  else{const n=[2,2,3,3,4][L-1],gap=[3.2,2.6,2,1.6,1.2][L-1];let a=['eyes','teeth','mouth','tongue','nose'].sort((x,y)=>(used[x]||0)-(used[y]||0)+Math.random()-.5).slice(0,n);
+  else{const n=[2,3,3,4,4][L-1],gap=[2.8,2.2,1.7,1.3,1][L-1];let a=['eyes','teeth','mouth','tongue','nose'].sort((x,y)=>(used[x]||0)-(used[y]||0)+Math.random()-.5).slice(0,n);
     if(a.includes('mouth')){a=a.filter(k=>k!=='mouth'&&k!=='teeth');a=['teeth',...a.slice(0,n-2),'mouth']}q=a.map((k,i)=>[.6+i*gap,k])}
   S.queue=q;S.holdAfter=[7,6,5,4.4,3.8][L-1];S.last=0;S.toothless=false;snoreOn=true;label('熟睡中 · 打呼規律')}
 function startRecall(){S.phase='recall';S.pt=0;S.rt=0;label('打呼變急…夢魔在收回器官','warn');tip('recall','打呼變急＝快醒了。器官全部回到臉上，她就會睜眼')}
@@ -379,24 +393,26 @@ function startOmen(){S.phase='omen';S.pt=0;const L=LV();S.dur=S.startle?1:Math.m
   slimes.forEach(s=>s.life=Math.min(s.life,.6));label('打呼停了！離開紅燈道，然後別動','warn');
   tip('omen','趁現在換到沒有紅燈的道，然後放開手指')}
 function startAwake(){S.phase='awake';S.pt=0;S.dur=rnd(2.1,2.9);face.tgt=1;face.gaze=S.watch.reduce((s,l)=>s+l-1,0)/S.watch.length;sfx.wake();label('醒了！不要動','red');$('alarm').style.opacity=.55}
-function startDoze(){if(S.mode==='play')gain(200,'沒被發現');S.phase='doze';S.pt=0;S.dur=1;face.tgt=0;face.gaze=0;S.watch=[];snoreOn=true;label('又睡著了');$('alarm').style.opacity=0}
+function startDoze(){if(S.mode==='play'){gain(200,'沒被發現');say(TALK.safe)}S.phase='doze';S.pt=0;S.dur=1;face.tgt=0;face.gaze=0;S.watch=[];snoreOn=true;label('又睡著了');$('alarm').style.opacity=0}
 
-function lose(why){if(S.mode!=='play')return;S.mode='lose';snoreOn=false;face.tgt=1;face.gaze=laneOf(santa.x)-1;$('alarm').style.opacity=.8;sfx.lose();
+function lose(why){if(S.mode!=='play')return;S.mode='lose';demonLaugh=3;say(['略略略～'],1);snoreOn=false;face.tgt=1;face.gaze=laneOf(santa.x)-1;$('alarm').style.opacity=.8;sfx.lose();
   label(why==='gift'?'禮物碎了':'被看見了','red');
-  setTimeout(()=>endPanel(false,why),1200)}
-function win(){S.mode='win';snoreOn=false;label('禮物送達');sfx.win();
+  setTimeout(()=>endPanel(false,why),2600)}
+function win(){S.mode='win';snoreOn=false;label('大橘大利，今晚吃橘');sfx.win();
+  {const o=new THREE.Group();o.add(mesh(new THREE.SphereGeometry(.55,14,12),M(0xff9a1f,{emissive:C(0x6a2a00)})));o.add(mesh(new THREE.CylinderGeometry(.05,.05,.2,6),M(0x1f6b4a),0,.6,0));fx.add(o);
+   demon.updateMatrixWorld(true);const from=demon.localToWorld(new V3(0,1,0)),to=new V3(santa.x,2.9,sz());flight(o,from,()=>to,1.2,3,()=>tone(1320,.2,'sine',.2));say(['不！我變成橘——'],1)}
   const g=santa.gift;santa.g.remove(g);g.scale.setScalar(1.5);g.position.set(santa.x,1.95,bedhead.position.z+2.9);fx.add(g);
   S.score=Math.round(S.score+santa.hp*10+Math.max(0,150-S.time)*5);const score=S.score;S.tier=GIFTS.filter(q=>score>=q[0]).length-1;g.scale.setScalar(1.2+S.tier*.3);
   let nb=false;if(!S.best||score>S.best.score){S.best={score,time:+S.time.toFixed(1),hp:Math.round(santa.hp)};nb=true;try{localStorage.setItem('xmas-sneak-best',JSON.stringify(S.best))}catch(e){}}
-  setTimeout(()=>endPanel(true,nb?'new':''),1500)}
+  setTimeout(()=>endPanel(true,nb?'new':''),2600)}
 function endPanel(ok,why){$('alarm').style.opacity=0;$('pEnd').classList.add('show');
-  $('eTitle').textContent=ok?'平安夜快樂':why==='gift'?'禮物碎光了':'她看見你了';
-  $('eMsg').textContent=ok?`你送出的禮物：${GIFTS[S.tier][1]}（第 ${S.tier+1} 級，共 6 級）。`+(S.tier<5?`再 ${GIFTS[S.tier+1][0]-S.score} 分就能送「${GIFTS[S.tier+1][1]}」。`:'這是最好的禮物。')+(why==='new'?'新紀錄！':''):why==='gift'?'被五官打中太多次，禮物只剩包裝紙。':why==='move'?'她睜眼的時候你還在動。徵兆出現後記得放開手指。':'她盯著的就是你站的那條道。紅燈一閃就要換道。';
+  $('eTitle').textContent=ok?'大橘大利，今晚吃橘':why==='gift'?'禮物碎光了':'她看見你了';
+  $('eMsg').textContent=ok?`夢魔變成一顆橘子，歸你了。你送出的禮物：${GIFTS[S.tier][1]}（第 ${S.tier+1} 級，共 6 級）。`+(S.tier<5?`再 ${GIFTS[S.tier+1][0]-S.score} 分就能送「${GIFTS[S.tier+1][1]}」。`:'這是最好的禮物。')+(why==='new'?'新紀錄！':''):why==='gift'?'夢魔：「略略略～」被五官打中太多次，禮物只剩包裝紙。':why==='move'?'她睜眼的時候你還在動。徵兆出現後記得放開手指。':'她盯著的就是你站的那條道。紅燈一閃就要換道。';
   $('eTime').textContent=S.time.toFixed(1);$('eHp').textContent=Math.round(santa.hp)+'%';$('eScore').textContent=ok?S.score:'—';
   $('eBest').textContent=S.best?`最佳：${S.best.score} 分（${S.best.time} 秒，禮物 ${S.best.hp}%）`:'還沒有送達紀錄'}
 function reset(){ents.length=0;haz.length=0;slimes=[];while(fx.children.length)fx.remove(fx.children[0]);
   if(!santa.gift.parent||santa.gift.parent!==santa.g){santa.gift.scale.setScalar(1);santa.gift.position.set(-.1,1.0,-.48);santa.g.add(santa.gift)}
-  Object.assign(santa,{x:0,p:0,stun:0,inv:0,kb:0,slow:1,slip:false,glide:0,pullX:0,pullZ:0,v:0,hp:100,ramp:0});S.noise=0;S.startle=false;S.score=0;S.maxP=0;noseRef=mouthRef=null;
+  Object.assign(santa,{x:0,p:0,stun:0,inv:0,kb:0,slow:1,slip:false,glide:0,pullX:0,pullZ:0,v:0,hp:100,ramp:0});S.noise=0;S.startle=false;S.score=0;S.maxP=0;noseRef=mouthRef=null;santa.bells=0;santa.boost=0;S.mult=1;S.nextPick=30;S.rollT=10;S.tilt=0;S.tiltTo=0;S.idle=0;picks.length=0;sayCd=0;
   for(const k in out)out[k]=0;for(const k in used)delete used[k];lvShown=1;S.rt=0;pull=0;S.teethLeft=12;S.toothless=false;S.last=0;Object.assign(face,{tgt:0,gaze:0,eyeOut:[false,false],eyesOut:false,noseOut:false,mouthOut:false,agape:false});
   Object.assign(S,{mode:'play',phase:'doze',pt:0,dur:1.6,round:0,queue:[],watch:[],time:0});input.hold=false;input.lane=1;warn.fill(0);
   snoreOn=true;snoreBoost=0;demonShow=1;$('alarm').style.opacity=0;label('熟睡中');
@@ -415,23 +431,35 @@ function update(dt){
   else if(S.phase==='doze'){if(S.pt>=S.dur)startDream()}
   for(let i=0;i<ents.length;i++)if(!ents[i](dt)){ents.splice(i,1);i--}
   if(S.mode!=='play')return;
-  for(const h of haz){if(!h.passed&&!h.slow&&!h.suck&&h.o.position.z>sz()+.9){h.passed=1;if(santa.inv<=0&&Math.abs(h.x-santa.x)<2.1&&h.o.position.y<1.6)gain(50,'驚險閃過')}}
+  for(const h of haz){if(!h.passed&&!h.slow&&!h.suck&&h.o.position.z>sz()+.9){h.passed=1;if(santa.inv<=0&&Math.abs(h.x-santa.x)<2.1&&h.o.position.y<1.6){gain(50,'驚險閃過');if(Math.random()<.25)say(TALK.miss)}}}
+  S.idle+=dt;if(S.idle>6&&S.phase==='dream'){S.idle=0;say(TALK.idle)}
+  if(santa.p>S.nextPick&&LEN-santa.p>25){S.nextPick=santa.p+rnd(13,19);spawnPick()}
+  for(let i=picks.length-1;i>=0;i--){const q=picks[i];q.rotation.y+=dt*3;
+    if(Math.abs(q.position.x-santa.x)<.85&&Math.abs(q.position.z-sz())<.85){fx.remove(q);picks.splice(i,1);
+      if(q.userData.bell){if(santa.bells<5)santa.bells++;gain(100,'鈴鐺 ×'+santa.bells);sfx.bell();S.noise=Math.min(99,S.noise+8)}
+      else{santa.hp=Math.min(100,santa.hp+10);santa.boost=2;gain(50,'餅乾：回血加衝刺');tone(880,.15,'sine',.15,1320)}}
+    else if(q.position.z>sz()+6){fx.remove(q);picks.splice(i,1)}}
+  if(S.phase==='dream'&&S.pt>1.5){S.rollT-=dt*(1+S.noise/40);if(S.rollT<=0){S.rollT=rnd(9,15);
+    if(!(santa.p>40&&Math.random()<.45)){shake=.7;S.tiltTo=(Math.random()<.5?-1:1)*.05;after(.5,()=>S.tiltTo=0);toast('她翻了個身');tone(110,.5,'sawtooth',.12,70)}
+    else{const me=laneOf(santa.x),dir=me===0?1:me===2?-1:(Math.random()<.5?1:-1);toast(dir>0?'大翻身！要被甩到右邊 →':'← 大翻身！要被甩到左邊');S.tiltTo=dir*.1;tone(90,.9,'sawtooth',.15,60);say(TALK.roll,1);
+      after(1,()=>{const m2=laneOf(santa.x);let t2=dir>0?2:0;if(t2===m2)t2=1;S.tiltTo=-dir*.22;shake=1;input.lane=t2;santa.x=LX[t2]-Math.sign(LX[t2]-santa.x)*.6;santa.inv=Math.max(santa.inv,.8);after(.45,()=>S.tiltTo=0)})}}}
   // 口水
   santa.slip=false;slimes=slimes.filter(s=>{s.life-=dt;s.m.material.opacity=.55*Math.min(1,s.life);if(s.life<=0){fx.remove(s.m);return false}
     if(Math.hypot(s.m.position.x-santa.x,s.m.position.z-sz())<.8)santa.slip=true;return true});
   // 聖誕老人
-  santa.inv=Math.max(0,santa.inv-dt);
-  const k=santa.slip?1.3:9;santa.x=clamp(santa.x+((LX[input.lane]-santa.x)*k+santa.pullX)*dt,-LW-.2,LW+.2);
+  santa.inv=Math.max(0,santa.inv-dt);santa.boost=Math.max(0,santa.boost-dt);
+  const k=santa.slip?1.3:9*(1-.12*santa.bells);santa.x=clamp(santa.x+((LX[input.lane]-santa.x)*k+santa.pullX)*dt,-LW-.2,LW+.2);
   let v=0;
   if(santa.stun>0){santa.stun-=dt;santa.p=Math.max(0,santa.p-santa.kb/.55*dt);santa.glide=0}
-  else{if(input.hold){santa.ramp=Math.min(1,santa.ramp+dt/4.5);v=SPEED*(1+1.3*santa.ramp)*santa.slow}else santa.ramp=0;
+  else{if(input.hold){santa.ramp=Math.min(1,santa.ramp+dt/4.5);v=SPEED*(1+1.3*santa.ramp)*santa.slow*(1-.05*santa.bells)*(santa.boost>0?1.5:1)}else santa.ramp=0;
     if(santa.slip){santa.glide=Math.max(santa.glide*(1-.25*dt),v,2.4);v=Math.max(v,santa.glide)}else santa.glide=0;
     v+=santa.pullZ;santa.p+=v*dt}
   santa.v=v;
-  if(santa.p>S.maxP){S.score+=(santa.p-S.maxP)*10;S.maxP=santa.p}
-  if(santa.ramp>=1&&v>0&&santa.stun<=0){S.score+=30*dt;const e=$('gain');e.textContent='極速！每秒 +30';e.style.opacity=1;gainT=.3}
-  {const live=S.phase==='dream'||S.phase==='recall',loud=live?Math.max(0,v-4.2)*(9+26*santa.p/LEN):0;S.noise=clamp(S.noise+(loud>0?loud:-14)*dt,0,100);
-   if(S.noise>=100&&live){S.noise=0;S.queue.length=0;if(S.phase==='dream')startRecall();S.startle=true;S.rt=9;label('太吵了！她被你吵醒','red');toast('驚醒！');sfx.wake()}}
+  if(santa.p>S.maxP){S.score+=(santa.p-S.maxP)*10*S.mult;S.maxP=santa.p}
+  if(v>.1&&santa.stun<=0&&(S.phase==='dream'||S.phase==='recall'))S.mult=Math.min(5,S.mult+dt*.08*(1+.4*santa.bells));
+  if(santa.ramp>=1&&v>0&&santa.stun<=0){S.score+=30*dt*S.mult;const e=$('gain');e.textContent='極速！每秒 +'+Math.round(30*S.mult);e.style.opacity=1;gainT=.3}
+  {const live=S.phase==='dream'||S.phase==='recall',loud=live&&santa.boost<=0?Math.max(0,v-4.2)*(9+26*santa.p/LEN)*(1+.15*santa.bells):0;S.noise=clamp(S.noise+(loud>0?loud:-14)*dt,0,100);
+   if(S.noise>=100&&live){S.noise=0;S.mult=1;say(TALK.startle,1);S.queue.length=0;if(S.phase==='dream')startRecall();S.startle=true;S.rt=9;label('太吵了！她被你吵醒','red');toast('驚醒！');sfx.wake()}}
   if(S.phase==='awake'&&S.pt>.22){if(S.watch.includes(laneOf(santa.x)))return lose('lane');if(input.hold||v>.05)return lose('move')}
   if(santa.p>=LEN){santa.p=LEN;return win()}
 }
@@ -449,8 +477,8 @@ function draw(dt){
   // 床頭與宿主
   const hz=sz()-headDist();bedhead.position.z=hz;
   if(head){snPh+=dt*(S.phase==='recall'?7:2.1);head.position.y=HY+(snoreOn?Math.sin(snPh)*(S.phase==='recall'?.13:.07):0);applyFace(dt)}
-  const ds=S.phase==='awake'||S.mode==='lose'||S.mode==='win'?0:1;demonShow+=(ds-demonShow)*Math.min(1,dt*6);demonPunch=Math.max(0,demonPunch-dt*2.2);
-  demon.scale.setScalar(Math.max(.001,demonShow)*1.55);demon.position.y=4.3+Math.sin(t*2.4)*.2;demon.rotation.z=Math.sin(t*1.7)*.08;
+  const ds=S.mode==='lose'?1:S.phase==='awake'||S.mode==='win'?0:1;demonShow+=(ds-demonShow)*Math.min(1,dt*6);demonPunch=Math.max(0,demonPunch-dt*2.2);
+  demon.scale.setScalar(Math.max(.001,demonShow)*1.55);{const L=S.mode==='lose';demon.position.x+=((L?-3.3:-4.1)-demon.position.x)*Math.min(1,dt*5);demon.position.z=L?-.4:1.4;demon.position.y=(L?5.6:4.3)+Math.sin(t*2.4)*.2;demon.rotation.z=L?.3+Math.sin(t*9)*.1:Math.sin(t*1.7)*.08;demon.taunt=Math.max(0,demon.taunt-dt);demon.tongue.visible=L||demon.taunt>0;demon.tongue.rotation.z=Math.sin(t*18)*.35}
   {const wv=S.phase==='recall'?Math.sin(t*14)*.8:0;let g=0,tug=0;if(pull>0){pull-=dt;g=1;tug=Math.abs(Math.sin((1-pull/pullDur)*Math.PI*4))}else g=Math.sin(demonPunch*Math.PI/2);
    const H=demon.hands,fl=pull>0?0:Math.sin(demonPunch*Math.PI);H[1].position.set(2.1+(grab.x-2.1)*g,.2+(grab.y-.2)*g+wv*(1-g)+fl*1.2,.8+(grab.z-.8)*g+tug*.5+fl*2);H[0].position.set(-2.1,.2-wv,.8);
    if(head){head.rotation.z=tug*.06;head.position.x=-tug*.12}
@@ -464,17 +492,20 @@ function draw(dt){
     else if(S.watch.includes(i)&&(S.phase==='awake'||S.mode==='lose')){m.color.setHex(0xff1f3d);a=.62}
     else if(warn[i]>0){m.color.setHex(0xffd166);a=.3+.12*Math.sin(t*20)}
     m.opacity=a}
+  {let si=0;const put=(x,y,z)=>{const m=shPool[si++];m.visible=true;m.position.set(x,.045,z);m.scale.setScalar(clamp(1.3-y*.12,.4,1.3))};put(santa.x,0,sz());
+   for(const c of fx.children){if(si>=22)break;if(c.position.y>.2&&c.userData.k===undefined)put(c.position.x,c.position.y,c.position.z)}for(;si<22;si++)shPool[si].visible=false}
+  santa.bm.forEach((b,i)=>b.visible=i<santa.bells);$('mult').textContent='×'+S.mult.toFixed(1);sayCd-=dt;if(sayT>0){sayT-=dt;if(sayT<=0)$('say').style.opacity=0}
   // 雪
   for(let i=0;i<SN;i++){snowP[i*3+1]-=dt*(1.2+(i%5)*.25);snowP[i*3]+=Math.sin(t+i)*dt*.3;if(snowP[i*3+1]<0)snowP[i*3+1]=14}
   snowG.attributes.position.needsUpdate=true;snow.position.z=sz();
   // 鏡頭
   shake=Math.max(0,shake-dt);const sx=(Math.random()-.5)*shake*.6,sy=(Math.random()-.5)*shake*.6;
   if(S.mode==='menu'||S.mode==='load'){cam.position.set(1.6+Math.sin(t*.4)*.6,7.2,hz+13);cam.lookAt(0,6.6,hz)}
-  else{cam.position.set(santa.x*.3+sx,6.4+sy,sz()+8.2);cam.lookAt(santa.x*.15,2.2,sz()-10)}
+  else{cam.position.set(santa.x*.3+sx,6.4+sy,sz()+8.2);cam.lookAt(santa.x*.15,2.2,sz()-10);S.tilt+=(S.tiltTo-S.tilt)*Math.min(1,dt*6);cam.rotateZ(S.tilt);if(head)head.rotation.y=S.tilt*3}
   moon.position.set(-5,12,sz()+9);moon.target.position.set(0,2,sz()-8);
   // 介面
   $('prog').style.width=(santa.p/LEN*100).toFixed(1)+'%';$('rem').textContent=Math.max(0,Math.ceil(LEN-santa.p));$('time').textContent=Math.round(S.score);if(gainT>0){gainT-=dt;if(gainT<=0)$('gain').style.opacity=0}
-  $('hpi').style.width=santa.hp+'%';$('nzi').style.width=S.noise+'%';$('nzi').style.background=S.noise>70?'#ff3b4e':'#ff9f1c';{const L=LV();$('lv').textContent=L;if(S.mode==='play'&&L>lvShown){lvShown=L;toast('等級 '+L+'：更快、更複雜');sfx.bell()}}
+  $('hpi').style.width=santa.hp+'%';$('nzi').style.width=S.noise+'%';$('nzi').style.background=S.noise>70?'#ff3b4e':'#ff9f1c';{const L=LV();$('lv').textContent=L;if(S.mode==='play'&&L>lvShown){lvShown=L;toast('等級 '+L+'：更快、更複雜');sfx.bell();say(TALK.lv,1)}}
   const ls=$('lanes').children;for(let i=0;i<3;i++)ls[i].className=i===input.lane?'on':'';
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
   if(tipT>0){tipT-=dt;if(tipT<=0)$('tip').style.opacity=0}
