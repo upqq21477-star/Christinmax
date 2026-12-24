@@ -284,7 +284,7 @@ function tone(f,d,type,v,f2,delay){if(!ac)return;try{const o=ac.createOscillator
 function noise(d,v,f,q,ty,dl){if(!ac||!nBuf)return;try{const n=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+(dl||0);n.buffer=nBuf;fl.type=ty||'bandpass';fl.frequency.value=f||1000;fl.Q.value=q||1;
   g.gain.setValueAtTime((v||.2)*2.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(fl);fl.connect(g);g.connect(mg);n.start(t,Math.random());n.stop(t+d+.03)}catch(e){}}
 function voice(f,fm,d,v,dl){if(!ac)return;try{const o=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+(dl||0);o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.82,t+d);fl.type='bandpass';fl.frequency.value=fm;fl.Q.value=4;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*2.2,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(fl);fl.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.03)}catch(e){}}
-function note(m,t,d,v){if(!ac)return;try{const f=440*Math.pow(2,(m-69)/12);for(const[k,vv,ty]of[[1,v,'triangle'],[2,v*.35,'sine']]){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f*k;
+function note(m,t,d,v){if(!ac)return;try{const f=440*Math.pow(2,(m-69)/12);for(const[k,vv,ty]of[[1,v,'triangle'],[2,v*.35,'sine'],[4.02,v*.1,'sine']]){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f*k;
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vv,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.05)}}catch(e){}}
 const sfx={hit:()=>{tone(180,.22,'square',.22,60);noise(.18,.3,500,.7)},tooth:()=>tone(900,.08,'square',.08,500),throw:()=>{noise(.28,.16,900,2);tone(300,.2,'sine',.08,700)},
   omen:()=>{tone(520,.12,'triangle',.2);tone(520,.12,'triangle',.2,0,.22)},wake:()=>{tone(700,.35,'sawtooth',.2,180);noise(.4,.2,2500,1,'highpass')},
@@ -335,7 +335,8 @@ function label(t,c){const e=$('phase');e.textContent=t;e.className=c||''}
 
 function flight(obj,from,toFn,T,arc,done){let t=0;ents.push(dt=>{t+=dt/T;const k=Math.min(t,1),to=toFn();obj.position.lerpVectors(from,to,k);obj.position.y+=Math.sin(k*Math.PI)*arc;obj.rotation.x+=dt*8;
   if(k>=1){obj.rotation.set(0,0,0);done();return false}return true})}
-function hit(type,msg){if(santa.inv>0||S.mode!=='play')return false;S.hits++;{const bs=type==='burst';santa.inv=bs?.3:1.3;santa.stun=bs?.2:.55}santa.kb=KB[type];santa.hp=Math.max(0,santa.hp-DMG[type]);demonLaugh=1;sfx.laugh();santa.ramp=0;demon.taunt=1.3;S.mult=1;if(santa.bells>0)santa.bells--;say(TALK.hit);shake=.45;toast(msg);sfx.hit();S.freeze=.1;word('痛！',new V3(santa.x,2.4,sz()),38);bits(santa.x,1.6,sz());{const e=$('hp');e.classList.remove('fl');void e.offsetWidth;e.classList.add('fl')}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function hit(type,msg){if(santa.inv>0||S.mode!=='play')return false;S.hits++;buzz(type==='burst'?20:45);{const bs=type==='burst';santa.inv=bs?.3:1.3;santa.stun=bs?.2:.55}santa.kb=KB[type];santa.hp=Math.max(0,santa.hp-DMG[type]);demonLaugh=1;sfx.laugh();santa.ramp=0;demon.taunt=1.3;S.mult=1;if(santa.bells>0)santa.bells--;say(TALK.hit);shake=.45;toast(msg);sfx.hit();S.freeze=.1;word('痛！',new V3(santa.x,2.4,sz()),38);bits(santa.x,1.6,sz());{const e=$('hp');e.classList.remove('fl');void e.offsetWidth;e.classList.add('fl')}
   if(santa.hp<=0)lose('gift');return true}
 const near=(o,rx,rz)=>Math.abs(o.position.x-santa.x)<rx&&Math.abs(o.position.z-sz())<rz;
 let noseRef=null,mouthRef=null;const boost=o=>mouthRef&&Math.hypot(o.position.x-mouthRef.x,o.position.z-mouthRef.z)<mouthRef.R?1.6:1;
@@ -448,13 +449,13 @@ function startOmen(){S.phase='omen';S.pt=0;const L=LV();S.dur=S.startle?1.2:Math
   if(L>=4){let b;do{b=(Math.random()*3)|0}while(b===a);S.watch.push(b)}
   slimes.forEach(s=>s.life=Math.min(s.life,.6));label('離開紅燈道，然後別動','warn');say(['噓！','她要醒了','快躲快躲'],1);
   tip('omen','躲開紅燈那條道，然後放開手指')}
-function startAwake(){S.phase='awake';S.pt=0;S.dur=rnd(2.1,2.9);face.tgt=1;face.gaze=S.watch.reduce((s,l)=>s+l-1,0)/S.watch.length;sfx.wake();label('醒了！不要動','red');$('alarm').style.opacity=.55}
+function startAwake(){buzz(25);S.phase='awake';S.pt=0;S.dur=rnd(2.1,2.9);face.tgt=1;face.gaze=S.watch.reduce((s,l)=>s+l-1,0)/S.watch.length;sfx.wake();label('醒了！不要動','red');$('alarm').style.opacity=.55}
 function startDoze(){if(S.mode==='play'){gain(200,'沒被發現');santa.hp=Math.min(100,santa.hp+6);say(TALK.safe)}S.phase='doze';S.pt=0;S.dur=1;face.tgt=0;face.gaze=0;S.watch=[];snoreOn=true;label('又睡著了');$('alarm').style.opacity=0}
 
-function lose(why){if(S.mode!=='play')return;S.mode='lose';demonLaugh=3;say(['略略略～'],1,1);snoreOn=false;face.tgt=1;face.gaze=laneOf(santa.x)-1;$('alarm').style.opacity=.8;sfx.lose();
+function lose(why){if(S.mode!=='play')return;S.mode='lose';buzz([80,60,160]);demonLaugh=3;say(['略略略～'],1,1);snoreOn=false;face.tgt=1;face.gaze=laneOf(santa.x)-1;$('alarm').style.opacity=.8;sfx.lose();
   label(why==='gift'?'禮物碎了':'被看見了','red');
   setTimeout(()=>endPanel(false,why),2600)}
-function win(){S.mode='win';snoreOn=false;for(let i=0;i<46;i++){const q=mesh(new THREE.BoxGeometry(.16,.3,.04),new THREE.MeshBasicMaterial({color:C([0xffd166,0xff4d6d,0x59d98e,0x6fb7ff,0xffffff][i%5])}),santa.x+rnd(-4,4),rnd(5,10),sz()+rnd(-5,2));q.userData.k=0;fx.add(q);const vy=rnd(1.6,3.2),w=rnd(3,9),ph=rnd(0,6);ents.push(dt=>{q.position.y-=vy*dt;q.position.x+=Math.sin(q.position.y*2+ph)*dt;q.rotation.x+=w*dt;q.rotation.z+=w*.6*dt;return q.position.y>0})}label('大橘大利，今晚吃橘');sfx.win();sfx.hoho();
+function win(){S.mode='win';snoreOn=false;buzz([30,40,30,40,90]);for(let i=0;i<46;i++){const q=mesh(new THREE.BoxGeometry(.16,.3,.04),new THREE.MeshBasicMaterial({color:C([0xffd166,0xff4d6d,0x59d98e,0x6fb7ff,0xffffff][i%5])}),santa.x+rnd(-4,4),rnd(5,10),sz()+rnd(-5,2));q.userData.k=0;fx.add(q);const vy=rnd(1.6,3.2),w=rnd(3,9),ph=rnd(0,6);ents.push(dt=>{q.position.y-=vy*dt;q.position.x+=Math.sin(q.position.y*2+ph)*dt;q.rotation.x+=w*dt;q.rotation.z+=w*.6*dt;return q.position.y>0})}label('大橘大利，今晚吃橘');sfx.win();sfx.hoho();
   {const o=new THREE.Group();o.add(mesh(new THREE.SphereGeometry(.55,14,12),M(0xff9a1f,{emissive:C(0x6a2a00)})));o.add(mesh(new THREE.CylinderGeometry(.05,.05,.2,6),M(0x1f6b4a),0,.6,0));fx.add(o);
    demon.updateMatrixWorld(true);const from=demon.localToWorld(new V3(0,1,0)),to=new V3(santa.x,2.9,sz());flight(o,from,()=>to,1.2,3,()=>tone(1320,.2,'sine',.2));say(['不！我變成橘——'],1,1)}
   const g=santa.gift;santa.g.remove(g);g.scale.setScalar(1.5);g.position.set(santa.x,1.95,bedhead.position.z+2.9);fx.add(g);
@@ -506,6 +507,7 @@ function update(dt){
   santa.slip=false;slimes=slimes.filter(s=>{s.life-=dt;s.m.material.opacity=.55*Math.min(1,s.life);if(s.life<=0){fx.remove(s.m);return false}
     if(Math.hypot(s.m.position.x-santa.x,s.m.position.z-sz())<.8)santa.slip=true;return true});
   // 聖誕老人
+  if(input.lane!==santa.ln){if(santa.ln!==undefined)noise(.07,.05,1700,1.2);santa.ln=input.lane}
   santa.inv=Math.max(0,santa.inv-dt);santa.boost=Math.max(0,santa.boost-dt);
   const k=santa.slip?1.3:9*(1-.12*santa.bells);santa.x=clamp(santa.x+((LX[input.lane]-santa.x)*k+santa.pullX)*dt,-LW-.2,LW+.2);
   let v=0;
@@ -532,7 +534,7 @@ function draw(dt){
   santa.legs[0].position.z=run?Math.sin(t*16)*.22:0;santa.legs[1].position.z=run?-Math.sin(t*16)*.22:0;
   g.position.y=run?Math.abs(Math.sin(t*16))*.08:0;
   const hide=S.mode==='play'&&S.phase==='awake'&&!run;g.scale.set(1.2,1.2*(hide?.62:1),1.2);
-  g.rotation.z=santa.stun>0?Math.sin(t*30)*.35:(santa.slip?Math.sin(t*9)*.2:0);g.rotation.x=santa.stun>0?.5:0;
+  g.rotation.z=santa.stun>0?Math.sin(t*30)*.35:(santa.slip?Math.sin(t*9)*.2:clamp((LX[input.lane]-santa.x)*-.28,-.4,.4));g.rotation.x=santa.stun>0?.5:0;
   g.visible=!(santa.inv>0&&Math.floor(t*14)%2);
   if(santa.gift.parent===santa.g){santa.gift.scale.setScalar(.55+.85*santa.hp/100);santa.gift.rotation.z=run?Math.sin(t*16)*.1:0;santa.gift.position.y=2.2+(run?Math.abs(Math.sin(t*16))*.06:0)}
   lantern.position.set(santa.x,2.4,sz()+.6);
