@@ -374,7 +374,8 @@ eyes(){out.eyes=2;tip('eyes','眼球保齡球：看黃色預告，換道閃開')
   const l0=laneOf(santa.x),l1=(l0+1+(Math.random()*2|0))%3;
   [l0,l1].forEach((ln,i)=>after(i*1.3,()=>{warn[ln]=Math.max(warn[ln],2.4);pluck(i?P.eyeR:P.eyeL,.75,()=>{face.eyeOut[i]=true;const b=new THREE.Group();
     b.add(mesh(new THREE.SphereGeometry(.75,18,14),M(0xf6efe6,{roughness:.25})));
-    b.add(mesh(new THREE.SphereGeometry(.4,14,10),M(0x7a4a2a,{roughness:.2}),0,0,.5));b.add(mesh(new THREE.SphereGeometry(.2,10,8),M(0x120a08),0,0,.76));
+    b.add(mesh(new THREE.SphereGeometry(.47,14,10),M(0x7a4a2a,{roughness:.2}),0,0,.44));b.add(mesh(new THREE.SphereGeometry(.24,10,8),M(0x120a08),0,0,.74));
+    {const vm=new THREE.MeshBasicMaterial({color:C(0xd2203c)});for(let j=0;j<7;j++){const v=new THREE.Mesh(new THREE.TorusGeometry(.755,.022,4,10,.9+(j%3)*.35),vm);v.rotation.set(j*1.3,j*2.1,j*.7);b.add(v)}}
     fx.add(b);warn[ln]=Math.max(warn[ln],1.5);throwFx(i?P.eyeR:P.eyeL);
     const to=new V3(LX[ln],.75,ahead(19));
     flight(b,faceW(i?P.eyeR:P.eyeL),()=>to,.95,4,()=>{let sp=6.5+DL()*1.3,tx=LX[ln],sw=0,slid=0,plug=0;const rc=rnd(.2,1.2);const h={x:LX[ln],o:b,r:1.05};haz.push(h);
